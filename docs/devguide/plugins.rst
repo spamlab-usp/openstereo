@@ -7,7 +7,8 @@ Why plugins
 The base program has the stereonets, rose and fabric diagrams, the 3-D view,
 statistics, fault analysis and paleostress. Everything else is a plugin, in
 ``src/openstereo/plugins/``: **seismology** (focal mechanisms),
-**paleomag** (paleomagnetism and AMS), **kinematics** (slope stability) and
+**paleomag** (paleomagnetism and AMS), **kinematics** (slope stability),
+**figures** (publication figures, :doc:`figures`) and
 **openstereo2_import** (projects of OpenStereo 2). Their science, drawing,
 interface and sample data live inside each plugin and the base program does
 not import them. A new optional feature should be a plugin: it can be
@@ -125,6 +126,17 @@ dictionaries. Registering a key that exists raises ``RegistryError``.
        row. The key is prefixed with the plugin name.
    * - ``api.sample_folder(title, path)``
      - example files listed in Help ▸ Sample data.
+   * - ``api.figure_source(key, title, draw, keys_option, data_options, targets)``
+     - a plot that figures (pages of several plots) can show:
+       ``draw(target, project, options)`` draws on ``target``, a matplotlib
+       ``Figure`` or ``SubFigure``; ``targets(project) -> [(label, value)]``
+       lists what ``options["target"]`` may name. (API 2)
+   * - ``api.project_data(key, default, save, load)``
+     - data the plugin keeps in the project, outside the datasets:
+       ``project.extra(key)`` (see below). (API 2)
+   * - ``api.cli_command(name, help, configure, run)``
+     - ``openstereo NAME ...`` without a window: ``configure(parser)`` adds
+       ``argparse`` arguments, ``run(args)`` returns the exit status. (API 2)
    * - ``api.folder``
      - the folder of the plugin, for files that ship with it.
 
@@ -205,6 +217,26 @@ back. Keep ``key``, layer ``kind`` and style class names stable across the
 releases of your plugin, and follow the compatibility rules in
 :doc:`project-model` when you rename style fields.
 
+Data that is not a dataset (a plugin's figures, notes, the settings of an
+analysis) is registered with ``api.project_data(key, default, save, load)``
+and reached with ``project.extra(key)``, which creates ``default()`` the
+first time. It is saved under ``"extras"`` (``save(value)`` must return
+something JSON can write; a value equal to the default is not written), it
+is part of undo and redo (copied with ``copy.deepcopy``; a list or
+dictionary is refilled in place, so a panel may keep a reference to it), and
+a project opened without the plugin keeps it as read and writes it back.
+Keep the key stable, as for dataset types.
+
+Commands
+--------
+
+``api.cli_command(name, help, configure, run)`` adds ``openstereo NAME``.
+The program checks for a command before it creates a window: a first
+argument that is an existing file is always opened instead, and
+``openstereo --commands`` lists the commands of the loaded plugins (those
+disabled in Help ▸ Plugins are not loaded). A command must not import Qt's
+widgets; use matplotlib's ``Agg`` backend to draw.
+
 The built-in plugins as models
 ------------------------------
 
@@ -228,3 +260,7 @@ The built-in plugins as models
    * - ``openstereo2_import``
      - a file reader that builds projects from another program's format and
        reports what could not be converted.
+   * - ``figures``
+     - a large interface plugin: a tab, data of its own in the project
+       (``api.project_data``), command-line commands (``api.cli_command``)
+       and figure sources for the base program's plots.
