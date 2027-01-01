@@ -1184,6 +1184,31 @@ def test_open_openstereo2_project(window, monkeypatch):
     w.ctl.modified = False
 
 
+@pytest.mark.parametrize("hemisphere", ["lower", "upper"])
+@pytest.mark.parametrize("shift", [False, True])
+def test_rotation_follows_the_pointer(window, monkeypatch, hemisphere, shift):
+    """Dragging takes the point under the pointer along, and Shift+drag turns
+    the net in the sense of the pointer, in both hemispheres."""
+    from PySide6.QtCore import Qt
+    from openstereo.gui import plot_widgets as PW
+    w, app = window
+    w.ctl.new_project()
+    w.ctl.project.view.hemisphere = hemisphere
+    st = w.stereo
+    st.redraw()
+    st.set_mode("rotate")
+    modifier = Qt.KeyboardModifier.ShiftModifier if shift else Qt.KeyboardModifier.NoModifier
+    monkeypatch.setattr(PW.QGuiApplication, "keyboardModifiers", staticmethod(lambda: modifier))
+    start, end = (0.5, 0.0), (0.0, 0.5)
+    v = st.view.unproject(*start)
+    _event(st, "button_press_event", *start)
+    _event(st, "motion_notify_event", *end)
+    _event(st, "button_release_event", *end)
+    _process(app)
+    assert np.allclose(st.view.project_axes(v), end, atol=1e-6)
+    w.ctl.new_project()
+
+
 def test_undo_redo(window, monkeypatch):
     """Edit > Undo / Redo: adding and removing datasets, style changes (fast
     successive changes of one layer are one step), rotation and digitizing."""

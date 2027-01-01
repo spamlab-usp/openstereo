@@ -403,9 +403,9 @@ class StereonetPanel(_PlotPanel):
     def _rotate_drag(self, event):
         p0, R0, spin, ang0 = self._press
         if spin:
+            # the same sense in both hemispheres: the upper one is drawn as the
+            # lower one turned by 180 degrees, not mirrored (View.project_axes)
             dang = np.arctan2(event.ydata, event.xdata) - ang0
-            if self.view.hemisphere == "upper":
-                dang = -dang
             Rinc = rotation_matrix(np.array([0.0, 0.0, 1.0]), dang)
         else:
             p1 = self._display_vec(event.xdata, event.ydata)
