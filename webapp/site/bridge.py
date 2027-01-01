@@ -1,0 +1,388 @@
+"""What the page calls, run by Pyodide in a web worker. It uses OpenStereo's
+own modules as they are (nothing scientific is written here) and exchanges
+JSON text with worker.js. Errors are raised: the page shows them."""
+import io
+import json
+from dataclasses import fields, replace
+
+import matplotlib
+import numpy as np
+
+matplotlib.use("Agg")
+from matplotlib.backends.backend_agg import FigureCanvasAgg  # noqa: E402
+from matplotlib.figure import Figure  # noqa: E402
+from matplotlib.transforms import Bbox  # noqa: E402
+
+from openstereo import __version__, i18n  # noqa: E402
+from openstereo.core.io import read_table  # noqa: E402
+from openstereo.core.orientation import normalize  # noqa: E402
+from openstereo.core.paleostress import bootstrap_or_error  # noqa: E402
+from openstereo.core.projection import rotation_between, rotation_matrix  # noqa: E402
+from openstereo.i18n import _  # noqa: E402
+from openstereo.importers import FAULT_KINDS, IMPORT_TYPES, ImportSpec, build_dataset, guess_spec  # noqa: E402
+from openstereo.importers import rejected_faults  # noqa: E402
+from openstereo.plotting.blit import BlitDrag  # noqa: E402
+from openstereo.plotting.fabric import FabricRenderer  # noqa: E402
+from openstereo.plotting.rose import RoseRenderer  # noqa: E402
+from openstereo.plotting.stereonet import StereonetRenderer, view_from_settings  # noqa: E402
+from openstereo.project import Project, ViewSettings  # noqa: E402
+from openstereo.report import project_report  # noqa: E402
+
+PLOTS = {"stereonet": StereonetRenderer, "rose": RoseRenderer, "fabric": FabricRenderer}
+# Every figure has the same size, and the net the same place in it, whatever the
+# legend says: the legend is wrapped, and then shrunk, to fit the column beside it.
+SIZE = (10.5, 7.0)  # inches
+NET = (0.35, 0.35, 6.3, 6.3)  # left, bottom, width, height (inches); the margin holds the SHmax arrows
+LEGEND_GAP, LEGEND_MARGIN = 0.35, 0.1  # inches, from the plot and from the edge of the figure
+LEGEND_MIN_PT = 4.0
+# On a narrow screen (a phone) the figure is upright, with the legend below the plot.
+NARROW_SIZE = (4.4, 6.6)
+NARROW_NET = (0.35, 2.55, 3.7, 3.7)
+NARROW_BAR = (0.3, 0.3, 0.13, 1.8)
+NARROW_ROSE = (0.55, 2.85, 3.3, 3.3)
+NARROW_QUADRANT = (2.85, 1.0, 1.2, 1.2)
+NARROW_FABRIC = ((0.3, 3.45, 3.8, 2.9), (0.75, 0.5, 2.5, 2.5))
+VIEW = ("projection", "hemisphere", "grid", "legend", "font_size", "primitive_width")
+PREVIEW_ROWS = 8
+# The desktop program computes the paleostress bootstrap in another process; here
+# it is part of the drawing and cannot be stopped, so its size is limited.
+# Measured in WebAssembly with 38 faults: 1.4 s a replicate for Mostafa, 2-31 ms for the others.
+MAX_BOOT = 1000
+MAX_BOOT_SLOW = {"mostafa": 50}
+SLOW = {"en": "slow in the browser", "pt_BR": "lento no navegador"}
+TOO_MANY = {"en": "more than {n} replicates with this method: use the desktop program",
+            "pt_BR": "mais de {n} réplicas com este método: use o programa no computador"}
+
+project = Project()
+drag = {}  # the rotation in progress
+pending = {}  # the table being imported: {"table": Table, "name": str}
+
+
+def start(language):
+    i18n.install(language)
+    return json.dumps({"version": __version__, **_state()})
+
+
+def _state():
+    return {
+        "items": [{"uid": it.uid, "name": it.name, "n": len(it.data), "visible": it.visible,
+                   "layers": [{"index": i, "kind": lyr.kind, "label": lyr.display_label, "visible": lyr.visible}
+                              for i, lyr in enumerate(it.layers) if lyr.target in PLOTS]}
+                  for it in project.items],
+        "view": {k: getattr(project.view, k) for k in VIEW},
+        "rotated": project.view.rotation != ViewSettings().rotation,
+    }
+
+
+def open_table(path, name):
+    """Read a table and guess what it holds; nothing enters the project yet."""
+    table = read_table(path)
+    spec = guess_spec(table)
+    pending.update(table=replace(table, source=name), name=name)
+    return json.dumps({
+        "columns": table.column_names(), "rows": table.rows[:PREVIEW_ROWS], "total": len(table.rows),
+        "types": [{"key": t.key, "label": _(t.label), "fields": [_(f) for f in t.fields]}
+                  for t in IMPORT_TYPES.values()],
+        "guess": spec.to_dict(),
+    })
+
+
+def import_table(kind, columns_json, name):
+    table, guess = pending["table"], guess_spec(pending["table"])
+    spec = ImportSpec(kind, json.loads(columns_json),
+                      guess.max_misfit if kind in FAULT_KINDS and guess.kind in FAULT_KINDS else None)
+    data = build_dataset(table, spec)
+    left_out = len(rejected_faults(table, spec)) if kind in FAULT_KINDS else 0
+    project.add(name or pending["name"], data, source={"path": pending["name"], "spec": spec.to_dict()})
+    pending.clear()
+    return json.dumps({"left_out": left_out, **_state()})
+
+
+def set_layer(uid, index, visible):
+    project.find(uid).layers[index].visible = bool(visible)
+    return json.dumps(_state())
+
+
+def _options(layer):
+    """The editable fields of a layer's style, from the metadata the desktop
+    program builds its Properties panel from."""
+    return [f for f in fields(layer.style)
+            if f.metadata.get("widget")]
+
+
+def get_style(uid, index):
+    """The form of a layer's style. A choice is given as its place in the list."""
+    item = project.find(uid)
+    layer = item.layers[index]
+    out = []
+    for f in _options(layer):
+        m, value = f.metadata, getattr(layer.style, f.name)
+        rec = {"name": f.name, "label": _(m["label"]), "widget": m["widget"], "value": value}
+        if "choices" in m:
+            rec.update(widget="choice", value=list(m["choices"]).index(value),
+                       choices=[_(str(c)) for c in m["choices"].values()])
+        if layer.kind == "paleostress" and f.name == "method":
+            note = SLOW[i18n.current_language()]
+            rec["choices"] = [f"{c} ({note})" if k in MAX_BOOT_SLOW else c for k, c in zip(m["choices"], rec["choices"])]
+        rec.update({k: m[k] for k in ("min", "max", "step") if k in m})
+        if f.name == "n_boot":
+            rec["max"] = MAX_BOOT
+        out.append(rec)
+    return json.dumps({"uid": uid, "index": index, "item": item.name, "label": layer.display_label, "options": out})
+
+
+def set_style(uid, index, name, value):
+    layer = project.find(uid).layers[index]
+    m = {f.name: f.metadata for f in _options(layer)}[name]
+    if "choices" in m:
+        value = list(m["choices"])[int(value)]
+    elif m["widget"] in ("float", "int"):
+        value = {"float": float, "int": int}[m["widget"]](value)
+        if not m.get("min", value) <= value <= m.get("max", value):
+            raise ValueError(f"{_(m['label'])}: {m.get('min')} – {m.get('max')}")
+    else:
+        value = {"bool": bool, "color": str, "text": str}[m["widget"]](value)
+    setattr(layer.style, name, value)
+    return json.dumps(_state())
+
+
+def set_item(uid, visible):
+    project.find(uid).visible = bool(visible)
+    return json.dumps(_state())
+
+
+def remove_item(uid):
+    project.remove(project.find(uid))
+    return json.dumps(_state())
+
+
+def set_view(key, value):
+    if key not in VIEW:
+        raise KeyError(key)
+    setattr(project.view, key, type(getattr(project.view, key))(value))
+    return json.dumps(_state())
+
+
+def reset_rotation():
+    project.view.rotation = ViewSettings().rotation
+    return json.dumps(_state())
+
+
+def report():
+    return json.dumps(project_report(project))
+
+
+def save_project(path):
+    project.save(path)
+
+
+def open_project(path):
+    """Replace the project by the one in an .osproj file (if it can be read).
+    What belongs to plugins is kept and saved again, as the desktop program
+    does; ``not_shown`` names it."""
+    global project
+    new = Project.load(path)
+    kinds = [str(d.get("name", "?")) for d in new.unavailable]
+    kinds += sorted({str(x.get("kind")) for it in new.items for x in it.unavailable_layers})
+    kinds += sorted(new.unavailable_extras)
+    project = new
+    return json.dumps({"not_shown": kinds, **_state()})
+
+
+def _compute_bootstraps(pending):
+    """Compute what the renderer left pending; whether anything was computed."""
+    done = False
+    for item, layer in pending:
+        st = layer.style
+        key, args, kwargs = item.data.bootstrap_job(st.method, **st.bootstrap_kwargs())
+        limit = MAX_BOOT_SLOW.get(st.method, MAX_BOOT)
+        if st.n_boot > limit:  # written on the figure, as any failed bootstrap
+            result = ValueError(TOO_MANY[i18n.current_language()].format(n=limit))
+        else:
+            result = bootstrap_or_error(args, kwargs)
+        item.data.store_bootstrap(key, result)
+        done = True
+    return done
+
+
+def _wrap(text, width, size_of):
+    """Break the lines of ``text`` wider than ``width``, between words or, in a
+    longer word, between characters. ``size_of``: width of a string."""
+    out = []
+    for line in text.split("\n"):
+        now = ""
+        for word in line.split(" "):
+            if now and size_of(f"{now} {word}") <= width:
+                now = f"{now} {word}"
+                continue
+            if now:
+                out.append(now)
+            while size_of(word) > width and len(word) > 1:
+                k = next((k for k in range(len(word) - 1, 1, -1) if size_of(word[:k]) <= width), 1)
+                out.append(word[:k])
+                word = word[k:]
+            now = word
+        out.append(now)
+    return "\n".join(out)
+
+
+def _wrap_artist(t, width, renderer):
+    """Wrap the text object ``t`` to ``width`` (pixels)."""
+    t.set_text(_wrap(t.get_text(), width, lambda s: renderer.get_text_width_height_descent(
+        s, t.get_fontproperties(), False)[0]))
+
+
+def _fit_legend(fig, ax, x0, x1, top, bottom):
+    """Keep the legend inside a box given in pixels."""
+    legend = ax.get_legend()
+    if legend is None:
+        return
+    renderer = fig.canvas.get_renderer()
+    # relative to the plot, so that it holds at any resolution and when the figure is trimmed
+    legend.set_bbox_to_anchor(ax.transAxes.inverted().transform((x0, top)), transform=ax.transAxes)
+    texts = legend.get_texts()
+    labels = [t.get_text() for t in texts]
+    size = texts[0].get_fontsize() - 1.0
+    while True:
+        for t, label in zip(texts, labels):
+            t.set_fontsize(size)
+            t.set_text(label)
+        full = legend.get_window_extent(renderer)
+        taken = full.width - max(t.get_window_extent(renderer).width for t in texts)  # the symbols
+        for t in texts:
+            _wrap_artist(t, x1 - x0 - taken, renderer)
+        if legend.get_window_extent(renderer).height <= top - bottom or size <= LEGEND_MIN_PT:
+            return
+        size -= 0.5
+
+
+def _place(ax, fig, rect):
+    """Put an axes at (left, bottom, width, height) in inches."""
+    w, h = fig.get_size_inches()
+    ax.set_axes_locator(None)
+    ax.set_position([rect[0] / w, rect[1] / h, rect[2] / w, rect[3] / h])
+    ax.apply_aspect()
+
+
+def _layout(plot, fig, r, narrow=False):
+    """Fixed place for the plot; the texts beside it (below it, if ``narrow``) adapt."""
+    dpi, margin = fig.dpi, LEGEND_MARGIN * fig.dpi
+    renderer = fig.canvas.get_renderer()
+    right, height = fig.bbox.x1 - margin, fig.bbox.height
+    if plot == "stereonet":
+        _place(r.ax, fig, NARROW_NET if narrow else NET)
+        if r.cax is not None:
+            if narrow:
+                _place(r.cax, fig, NARROW_BAR)
+            # the title of the colour bar, along it
+            _wrap_artist(r.cax.yaxis.label, r.cax.get_window_extent(renderer).height, renderer)
+        for t in r.ax.texts:  # the messages under the net
+            if t.get_text() and t.get_text() == "\n".join(r.errors):
+                _wrap_artist(t, right - t.get_window_extent(renderer).x0, renderer)
+    if plot == "rose":
+        others = [a for a in fig.axes if a is not r.ax]  # the dip quadrant
+        if narrow:
+            _place(r.ax, fig, NARROW_ROSE)
+            for a in others:
+                _place(a, fig, NARROW_QUADRANT)
+        for t in fig.texts:
+            if narrow:
+                t.set_position((LEGEND_MARGIN / fig.get_figwidth(), LEGEND_MARGIN / fig.get_figheight()))
+            _wrap_artist(t, right - t.get_window_extent(renderer).x0, renderer)
+    if plot in ("stereonet", "rose"):
+        box = r.ax.get_window_extent(renderer)
+        beside = [a for a in fig.axes + r.ax.child_axes if a is not r.ax]
+        boxes = [b for b in (a.get_tightbbox(renderer) for a in beside + fig.texts) if b is not None]
+        if narrow:  # below the plot, beside the colour bar or dip quadrant, above the notes
+            x0, top = margin, box.y0 - (LEGEND_GAP if plot == "stereonet" else 0.5) * dpi
+            bottom = max([t.get_window_extent(renderer).y1 + margin for t in fig.texts], default=margin)
+            if plot == "stereonet":
+                bottom = -np.inf  # the page scrolls: draw() makes the figure longer
+            if plot == "stereonet" and r.cax is not None:
+                x0 = r.cax.get_tightbbox(renderer).x1 + margin
+            if plot == "rose" and beside:
+                right = min(a.get_tightbbox(renderer).x0 for a in beside) - margin
+        else:  # beside the plot, above what is drawn there
+            x0, top = box.x1 + LEGEND_GAP * dpi, box.y1
+            bottom = max([b.y1 + margin for b in boxes if b.x1 > x0], default=margin)
+        _fit_legend(fig, r.ax, x0, right, top, bottom)
+    if plot == "fabric":
+        if narrow:
+            for ax, rect in zip(fig.axes, NARROW_FABRIC):
+                _place(ax, fig, rect)
+        for ax in fig.axes:  # names of points near the edge go to their left
+            for a in ax.texts:
+                if hasattr(a, "xyann") and a.get_window_extent(renderer).x1 > fig.bbox.x1:
+                    a.set_ha("right")
+                    a.xyann = (-a.xyann[0], a.xyann[1])
+
+
+def _figure(plot, narrow, dpi):
+    fig = Figure(figsize=NARROW_SIZE if narrow else SIZE, dpi=dpi, facecolor="white")
+    FigureCanvasAgg(fig)  # measures the texts
+    r = PLOTS[plot](fig)
+    r.draw(project)
+    if _compute_bootstraps(getattr(r, "pending_bootstrap", ())):
+        r.draw(project)
+    _layout(plot, fig, r, narrow)
+    return fig, r
+
+
+def drag_start(narrow, width):
+    """Begin rotating the net: a figure ``width`` pixels wide, redrawn by the
+    fast method of the desktop program (plotting/blit.py)."""
+    fig, r = _figure("stereonet", narrow, width / (NARROW_SIZE if narrow else SIZE)[0])
+    drag.update(fig=fig, ax=r.ax, blit=BlitDrag(r, fig.canvas), start=None)
+    w, h = fig.canvas.get_width_height()
+    return json.dumps({"width": w, "height": h})
+
+
+def drag_to(kind, first, x0, y0, x1, y1):
+    """Rotate from point 0 to point 1 and return the pixels (RGBA). Points are
+    counted from the upper left corner, in widths of the figure. "move" takes one point of the sphere to the other and
+    "spin" turns about the view axis; "twist" does this by the change of
+    direction of a line (two fingers). ``first``: a new movement begins."""
+    if first:
+        drag["start"] = np.asarray(project.view.rotation, float)
+    view, ax, width = view_from_settings(project.view), drag["ax"], drag["fig"].bbox.width
+    sign = -1.0 if view.hemisphere == "upper" else 1.0
+
+    def plot(x, y):
+        return sign * ax.transData.inverted().transform((x * width, drag["fig"].bbox.height - y * width))
+
+    if kind == "move":
+        ends = []
+        for p in (plot(x0, y0), plot(x1, y1)):
+            p = p / max(1.0, np.hypot(*p))  # outside the net: the nearest point of its edge
+            ends.append(normalize(view.proj.inverse(*p)))
+        turn = rotation_between(*ends)
+    elif kind in ("spin", "twist"):
+        a, b = (plot(x0, y0), plot(x1, y1)) if kind == "spin" else ((x0, -y0), (x1, -y1))
+        turn = rotation_matrix(np.array([0.0, 0.0, 1.0]), np.arctan2(b[1], b[0]) - np.arctan2(a[1], a[0]))
+    else:
+        raise ValueError(kind)
+    project.view.rotation = (turn @ drag["start"]).tolist()
+    drag["blit"].frame(project.view)
+    return bytes(drag["fig"].canvas.buffer_rgba())
+
+
+def drag_end():
+    drag.clear()
+    return json.dumps(_state())
+
+
+def draw(plot, fmt, screen=False, narrow=False):
+    """The figure as the bytes of an SVG, PDF or PNG (300 dpi) file. ``screen``:
+    for the page, always of the same size; files are trimmed to what is drawn.
+    ``narrow``: upright, for a phone."""
+    fig, r = _figure(plot, narrow, 100)
+    box = None if screen else "tight"
+    if narrow and plot != "fabric" and r.ax.get_legend() is not None:  # longer, if the legend needs it
+        low = r.ax.get_legend().get_window_extent(fig.canvas.get_renderer()).y0 / fig.dpi - LEGEND_MARGIN
+        box = Bbox([[0.0, min(0.0, low)], list(NARROW_SIZE)])
+    out = io.BytesIO()
+    # in files text stays text (Inkscape); on the screen it is drawn as shapes,
+    # since the browser may not have the font the texts were measured with
+    with matplotlib.rc_context({"svg.fonttype": "path" if screen else "none"}):
+        fig.savefig(out, format=fmt, dpi=300 if fmt == "png" else 72, bbox_inches=box)
+    return out.getvalue()

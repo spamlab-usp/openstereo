@@ -1,0 +1,5 @@
+# made by fetch_pyodide.py, build.py and publish.py
+site/pyodide/
+site/samples/
+site/openstereo.zip
+dist/

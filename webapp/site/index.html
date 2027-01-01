@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' blob:; worker-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>OpenStereo Web</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>OpenStereo <span>Web</span></h1>
+  <p id="status" role="status"></p>
+  <select id="language" aria-label="Language"><option value="en">English</option><option value="pt_BR">Português</option></select>
+</header>
+<main>
+  <aside>
+    <section>
+      <h2 data-t="project"></h2>
+      <div class="pair">
+        <input type="file" id="project-file" accept=".osproj" hidden>
+        <button id="open-project" type="button" data-t="openproject"></button>
+        <button id="save-project" type="button" data-t="save"></button>
+      </div>
+    </section>
+    <section>
+      <h2 data-t="data"></h2>
+      <div id="drop">
+        <input type="file" id="file" hidden>
+        <button id="open" class="primary" data-t="open"></button>
+        <button id="paste" data-t="paste"></button>
+        <select id="sample"></select>
+        <p class="hint" data-t="drop"></p>
+      </div>
+      <button id="fold" type="button" hidden></button>
+      <ul id="items"></ul>
+    </section>
+    <section><details id="view" open>
+      <summary><h2 data-t="view"></h2></summary>
+      <label><span data-t="projection"></span><select data-view="projection"><option value="equal-area" data-t="area"></option><option value="equal-angle" data-t="angle"></option></select></label>
+      <label><span data-t="hemisphere"></span><select data-view="hemisphere"><option value="lower" data-t="lower"></option><option value="upper" data-t="upper"></option></select></label>
+      <label><span data-t="font"></span><input type="number" data-view="font_size" min="5" max="20" step="0.5"></label>
+      <label><span data-t="circle"></span><input type="number" data-view="primitive_width" min="0.1" max="5" step="0.1"></label>
+      <label class="tick"><input type="checkbox" data-view="grid"><span data-t="grid"></span></label>
+      <label class="tick"><input type="checkbox" data-view="legend"><span data-t="legend"></span></label>
+    </details></section>
+    <p class="hint" data-t="privacy"></p>
+    <p class="hint"><a href="https://github.com/spamlab-usp/openstereo" target="_blank" rel="noopener" data-t="source"></a></p>
+  </aside>
+  <section id="stage">
+    <nav>
+      <button data-plot="stereonet" aria-pressed="true" data-t="net"></button>
+      <button data-plot="rose" aria-pressed="false" data-t="rose"></button>
+      <button data-plot="fabric" aria-pressed="false" data-t="fabric"></button>
+      <button data-plot="report" aria-pressed="false" data-t="report"></button>
+      <span class="tools"><button id="rotate" type="button" aria-pressed="false" data-t="rotate"></button><button id="unrotate" type="button" data-t="unrotate" hidden></button></span>
+      <span class="gap"></span>
+      <button data-save="svg">SVG</button><button data-save="pdf">PDF</button><button data-save="png">PNG</button><button data-save="html" hidden>HTML</button>
+    </nav>
+    <div id="work"><div id="paper"><img id="figure" alt="" draggable="false" hidden><canvas id="moving" hidden></canvas><iframe id="report" sandbox="" title="" hidden></iframe><p id="empty" data-t="empty"></p></div>
+      <section id="style" hidden aria-labelledby="style-title">
+        <h2 class="bar"><span id="style-title"></span><button id="style-close" type="button">×</button></h2>
+        <div id="style-form"></div>
+      </section>
+    </div>
+  </section>
+</main>
+<dialog id="paste-dialog">
+  <form method="dialog">
+    <h2 data-t="paste"></h2>
+    <textarea id="text" rows="12" placeholder="120 45&#10;118 50&#10;125 42" spellcheck="false"></textarea>
+    <menu><button value="cancel" data-t="cancel"></button><button value="ok" class="primary" data-t="next"></button></menu>
+  </form>
+</dialog>
+<dialog id="save-dialog">
+  <form method="dialog">
+    <h2 id="save-title"></h2>
+    <label><span data-t="filename"></span><input id="save-name" required></label>
+    <p class="hint" data-t="savehint"></p>
+    <menu><button type="button" id="save-cancel" data-t="cancel"></button><button value="ok" class="primary" data-t="savenow"></button></menu>
+  </form>
+</dialog>
+<dialog id="import-dialog">
+  <form method="dialog">
+    <h2 data-t="import"></h2>
+    <label><span data-t="name"></span><input id="name"></label>
+    <label><span data-t="type"></span><select id="type"></select></label>
+    <div id="fields"></div>
+    <div class="scroll"><table id="preview"></table></div>
+    <p id="total" class="hint"></p>
+    <p id="import-error" class="error" role="alert"></p>
+    <menu><button value="cancel" data-t="cancel"></button><button id="import" type="button" class="primary" data-t="import"></button></menu>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
