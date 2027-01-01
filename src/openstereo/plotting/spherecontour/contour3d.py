@@ -199,7 +199,8 @@ class SphereContourer:
                 level_of.append(i)
                 n += len(loop)
         P = np.concatenate(pts) if pts else np.zeros((0, 3))
-        return ContourGeometry(levels, P, np.array(start, np.int64), np.array(length, np.int64),
+        # lengths are intp: numpy refuses int64 repeat counts on 32-bit (WebAssembly)
+        return ContourGeometry(levels, P, np.array(start, np.int64), np.array(length, np.intp),
                                np.array(level_of, np.int64))
 
     # ------------------------------------------------------------- bands

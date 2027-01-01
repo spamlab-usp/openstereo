@@ -32,6 +32,8 @@ and open <http://127.0.0.1:8765> (opening `index.html` from the disk does not wo
 * Stereonet, rose and fabric diagrams, with the layers of the base program and their
   styles (the form is made from the same metadata as the Properties panel). The net can
   be rotated with the mouse or the fingers, by the program's `BlitDrag`.
+* Paleostress diagrams: Mohr diagram with the ANG and RUP histograms, or the
+  right-dihedra diagnostics.
 * Statistics report; SVG, PDF, PNG (300 dpi) and HTML files; English and Portuguese
   (`?lang=pt_BR`).
 * Opens and saves `.osproj` projects. What belongs to plugins is kept in the file but not
@@ -39,7 +41,7 @@ and open <http://127.0.0.1:8765> (opening `index.html` from the disk does not wo
 * Paleostress bootstrap up to 1000 replicates, or 50 with Mostafa (2005), which is slow in
   the browser (`MAX_BOOT` in `bridge.py`).
 
-Not yet: selection, undo, 3-D view, paleostress diagrams (Mohr), plugins.
+Not yet: selection, undo, 3-D view, plugins.
 
 ## Publish
 
@@ -50,9 +52,3 @@ python publish.py
 
 and copy `dist/` to a folder of a web site with HTTPS. Addresses carry a version, so a
 browser never mixes new files with old ones from its cache. Compression is worth having.
-
-## To do in the program
-
-WebAssembly is 32-bit and numpy refuses `int64` counts in `np.repeat`. `build.py` changes
-`np.array(length, np.int64)` to `np.intp` in `plotting/spherecontour/contour3d.py` (the
-same value on 64-bit). When the program has it, delete `PATCHES`.

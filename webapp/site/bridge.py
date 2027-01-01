@@ -23,12 +23,14 @@ from openstereo.importers import FAULT_KINDS, IMPORT_TYPES, ImportSpec, build_da
 from openstereo.importers import rejected_faults  # noqa: E402
 from openstereo.plotting.blit import BlitDrag  # noqa: E402
 from openstereo.plotting.fabric import FabricRenderer  # noqa: E402
+from openstereo.plotting.paleostress_plot import PaleostressRenderer, paleostress_targets  # noqa: E402
 from openstereo.plotting.rose import RoseRenderer  # noqa: E402
 from openstereo.plotting.stereonet import StereonetRenderer, view_from_settings  # noqa: E402
 from openstereo.project import Project, ViewSettings  # noqa: E402
 from openstereo.report import project_report  # noqa: E402
 
-PLOTS = {"stereonet": StereonetRenderer, "rose": RoseRenderer, "fabric": FabricRenderer}
+PLOTS = {"stereonet": StereonetRenderer, "rose": RoseRenderer, "fabric": FabricRenderer,
+         "paleostress": PaleostressRenderer}
 # Every figure has the same size, and the net the same place in it, whatever the
 # legend says: the legend is wrapped, and then shrunk, to fit the column beside it.
 SIZE = (10.5, 7.0)  # inches
@@ -42,6 +44,9 @@ NARROW_BAR = (0.3, 0.3, 0.13, 1.8)
 NARROW_ROSE = (0.55, 2.85, 3.3, 3.3)
 NARROW_QUADRANT = (2.85, 1.0, 1.2, 1.2)
 NARROW_FABRIC = ((0.3, 3.45, 3.8, 2.9), (0.75, 0.5, 2.5, 2.5))
+NARROW_PALEO_SIZE = (4.4, 6.9)
+NARROW_PALEO = (1.9, 1.2, 1.2)  # heights: Mohr (or the counting deviation) and the plots below it
+NARROW_PALEO_PT = 9.5  # the largest at which the table of the right dihedra fits
 VIEW = ("projection", "hemisphere", "grid", "legend", "font_size", "primitive_width")
 PREVIEW_ROWS = 8
 # The desktop program computes the paleostress bootstrap in another process; here
@@ -69,6 +74,8 @@ def _state():
                    "layers": [{"index": i, "kind": lyr.kind, "label": lyr.display_label, "visible": lyr.visible}
                               for i, lyr in enumerate(it.layers) if lyr.target in PLOTS]}
                   for it in project.items],
+        "inversions": [{"uid": it.uid, "index": next(i for i, x in enumerate(it.layers) if x is lyr),
+                        "label": f"{it.name} — {lyr.display_label}"} for it, lyr in paleostress_targets(project)],
         "view": {k: getattr(project.view, k) for k in VIEW},
         "rotated": project.view.rotation != ViewSettings().rotation,
     }
@@ -210,6 +217,9 @@ def _wrap(text, width, size_of):
     longer word, between characters. ``size_of``: width of a string."""
     out = []
     for line in text.split("\n"):
+        if size_of(line) <= width:  # as it is: spaces may align columns
+            out.append(line)
+            continue
         now = ""
         for word in line.split(" "):
             if now and size_of(f"{now} {word}") <= width:
@@ -317,14 +327,65 @@ def _layout(plot, fig, r, narrow=False):
                     a.xyann = (-a.xyann[0], a.xyann[1])
 
 
-def _figure(plot, narrow, dpi):
-    fig = Figure(figsize=NARROW_SIZE if narrow else SIZE, dpi=dpi, facecolor="white")
+def _layout_paleostress(fig, r, narrow):
+    """The program's own layout, with the texts kept inside the figure; for a
+    phone, everything in one column, the texts going on below the figure."""
+    renderer, margin = fig.canvas.get_renderer(), LEGEND_MARGIN * fig.dpi
+    title, texts = fig._suptitle, [t for t in fig.texts if t is not fig._suptitle]
+    if not fig.axes:  # only an error message
+        for t in texts:
+            _wrap_artist(t, fig.bbox.width - 2 * margin, renderer)
+        return
+    title.set_text(title.get_text().replace("n = ", "n\u00a0=\u00a0"))  # kept in one line
+    _wrap_artist(title, fig.bbox.width - 2 * margin, renderer)
+    if narrow:
+        y = title.get_window_extent(renderer).y0 - margin
+        for ax, height in zip(fig.axes, NARROW_PALEO):
+            _wrap_artist(ax.yaxis.label, height * fig.dpi, renderer)
+            for _round in range(3):  # the ticks, and so the room they take, change with the size
+                ax.apply_aspect()
+                box = ax.get_window_extent(renderer)
+                # the room for what is beside the axes: ticks and label on the left, the colour bar on the right
+                outer = [b for b in [ax.yaxis.get_tightbbox(renderer)] if b is not None]
+                left = max([box.x0 - b.x0 for b in outer], default=0.0) + margin
+                right = max([c.get_tightbbox(renderer).x1 - box.x1 for c in ax.child_axes], default=margin) + margin
+                width, middle = fig.bbox.width - left - right, (fig.bbox.width + left - right) / 2
+                for t in (ax.title, ax.xaxis.label):  # centred on the axes
+                    _wrap_artist(t, 2 * (min(middle, fig.bbox.width - middle) - margin), renderer)
+                top = y - (ax.get_tightbbox(renderer).y1 - box.y1)
+                _place(ax, fig, [left / fig.dpi, top / fig.dpi - height, width / fig.dpi, height])
+            y = ax.get_tightbbox(renderer).y0 - 1.5 * margin
+        for t in texts:
+            t.set_fontsize(min(t.get_fontsize(), NARROW_PALEO_PT))
+            _wrap_artist(t, 0.95 * fig.bbox.width - 2 * margin, renderer)  # (widths vary a little with the resolution)
+            t.set_verticalalignment("top")
+            t.set_position((margin / fig.bbox.width, y / fig.bbox.height))
+            y = t.get_window_extent(renderer).y0 - margin
+        return
+    for t in texts:
+        _wrap_artist(t, 0.95 * fig.bbox.width / len(texts) - 3 * margin, renderer)
+    r._fit(fig.axes[0], fig.axes[1:], texts, project.view.font_size)
+
+
+def _inversion(uid, index):
+    return next(((it, lyr) for it, lyr in paleostress_targets(project)
+                 if it.uid == uid and lyr is it.layers[index]), None)
+
+
+def _figure(plot, narrow, dpi, target=()):
+    """``target``: for "paleostress", the dataset's uid and the layer's index."""
+    size = (NARROW_PALEO_SIZE if plot == "paleostress" else NARROW_SIZE) if narrow else SIZE
+    fig = Figure(figsize=size, dpi=dpi, facecolor="white")
     FigureCanvasAgg(fig)  # measures the texts
     r = PLOTS[plot](fig)
-    r.draw(project)
+    args = (project, _inversion(*target)) if plot == "paleostress" else (project,)
+    r.draw(*args)
     if _compute_bootstraps(getattr(r, "pending_bootstrap", ())):
-        r.draw(project)
-    _layout(plot, fig, r, narrow)
+        r.draw(*args)
+    if plot == "paleostress":
+        _layout_paleostress(fig, r, narrow)
+    else:
+        _layout(plot, fig, r, narrow)
     return fig, r
 
 
@@ -371,13 +432,16 @@ def drag_end():
     return json.dumps(_state())
 
 
-def draw(plot, fmt, screen=False, narrow=False):
+def draw(plot, fmt, screen=False, narrow=False, *target):
     """The figure as the bytes of an SVG, PDF or PNG (300 dpi) file. ``screen``:
     for the page, always of the same size; files are trimmed to what is drawn.
-    ``narrow``: upright, for a phone."""
-    fig, r = _figure(plot, narrow, 100)
+    ``narrow``: upright, for a phone. ``target``: see _figure."""
+    fig, r = _figure(plot, narrow, 100, target)
     box = None if screen else "tight"
-    if narrow and plot != "fabric" and r.ax.get_legend() is not None:  # longer, if the legend needs it
+    if narrow and plot == "paleostress":
+        low = min(t.get_window_extent(fig.canvas.get_renderer()).y0 for t in fig.texts) / fig.dpi - LEGEND_MARGIN
+        box = Bbox([[0.0, low if fig.axes else 0.0], list(NARROW_PALEO_SIZE)])
+    elif narrow and plot != "fabric" and r.ax.get_legend() is not None:  # longer, if the legend needs it
         low = r.ax.get_legend().get_window_extent(fig.canvas.get_renderer()).y0 / fig.dpi - LEGEND_MARGIN
         box = Bbox([[0.0, min(0.0, low)], list(NARROW_SIZE)])
     out = io.BytesIO()

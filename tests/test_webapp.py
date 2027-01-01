@@ -65,6 +65,43 @@ def test_rotation_follows_the_pointer(project, hemisphere, projection):
     assert json.loads(bridge.drag_end())["rotated"]
 
 
+def _inversions(project, method="shan", **style):
+    for lyr in project.items[0].layers:
+        if lyr.kind in ("paleostress", "dihedra"):
+            lyr.visible = True
+        if lyr.kind == "dihedra":
+            lyr.style.method = "delvaux"
+        if lyr.kind == "paleostress":
+            lyr.style.method = method
+            for k, v in style.items():
+                setattr(lyr.style, k, v)
+    return [(x["uid"], x["index"]) for x in json.loads(bridge.set_item(project.items[0].uid, True))["inversions"]]
+
+
+@pytest.mark.parametrize("narrow", [False, True])
+@pytest.mark.parametrize("font_size", [9.0, 14.0])
+def test_paleostress_diagrams_stay_inside(project, narrow, font_size):
+    project.view.font_size = font_size
+    targets = _inversions(project, "angelier", bootstrap=True, n_boot=20)
+    assert len(targets) == 2
+    for target in targets:
+        fig, r = bridge._figure("paleostress", narrow, 100, target)
+        assert not r.errors
+        renderer = fig.canvas.get_renderer()
+        boxes = [t.get_window_extent(renderer) for t in fig.texts]
+        assert all(b.x0 >= 0 and b.x1 <= fig.bbox.x1 and b.y1 <= fig.bbox.y1 for b in boxes)
+        assert not any(a.overlaps(b) for i, a in enumerate(boxes) for b in boxes[:i])
+        for ax in fig.axes:
+            box = ax.get_tightbbox(renderer)
+            assert box.x0 >= 0 and box.x1 <= fig.bbox.x1 and not any(box.overlaps(b) for b in boxes)
+        for fmt in ("svg", "pdf", "png"):
+            assert bridge.draw("paleostress", fmt, False, False, *target)
+
+
+def test_hidden_inversions_are_not_offered(project):
+    assert json.loads(bridge.set_item(project.items[0].uid, True))["inversions"] == []
+
+
 @pytest.mark.parametrize("plot", ["stereonet", "rose", "fabric"])
 def test_files(project, plot):
     assert b"<svg" in bridge.draw(plot, "svg")

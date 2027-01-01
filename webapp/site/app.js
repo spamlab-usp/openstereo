@@ -2,8 +2,8 @@
 // put in the page as text (textContent), and figures are shown through <img>,
 // where an SVG cannot run scripts.
 const TEXT = {
-  en: { data: "Data", open: "Open data…", paste: "Paste data…", drop: "Text or Excel (.xlsx). You can also drop a table or a project here.", view: "Projection", projection: "Projection", area: "Equal-area (Schmidt)", angle: "Equal-angle (Wulff)", hemisphere: "Hemisphere", lower: "Lower", upper: "Upper", font: "Font size (pt)", circle: "Circle width (pt)", grid: "Net grid", legend: "Legend", source: "OpenStereo on GitHub: full program and source code", privacy: "Your data stays on this computer: everything is computed in the browser and nothing is sent to a server.", net: "Stereonet", rose: "Rose diagram", fabric: "Fabric", empty: "Open a table, paste some measurements or choose an example.", cancel: "Cancel", next: "Next", import: "Import", name: "Name", type: "Data type", sample: "Example data…", export: "Export", remove: "Remove", fold: "Collapse all", unfold: "Expand all", layers: "Layers of {n}", close: "Close", project: "Project (.osproj)", openproject: "Open…", save: "Save…", savenow: "Save", saveproject: "Save the project", filename: "File name", savehint: "The file goes to the browser's downloads folder. To choose the folder each time, turn on \"Always ask you where to save files\" in the browser's settings.", report: "Statistics", unrotate: "Undo rotation", rotate: "Rotate", howto: "Drag to rotate. Shift+drag, or two fingers, spins about the centre.", savedas: "Saved: {n}", replace: "Opening a project replaces the current data. Continue?", notshown: "Kept in the project but not shown here: {n}", rows: "{n} rows", pasted: "pasted data", left: "Left out: {n} faults whose slickenline is too far from the plane", python: "Starting Python…", packages: "Loading numpy and matplotlib…", openstereo: "Loading OpenStereo…", working: "Drawing…", slow: "Still computing… a bootstrap can take a minute or so", ready: "Ready", failed: "Could not start: {e}" },
-  pt_BR: { data: "Dados", open: "Abrir dados…", paste: "Colar dados…", drop: "Texto ou Excel (.xlsx). Também dá para arrastar uma tabela ou um projeto até aqui.", view: "Projeção", projection: "Projeção", area: "Igual-área (Schmidt)", angle: "Igual-ângulo (Wulff)", hemisphere: "Hemisfério", lower: "Inferior", upper: "Superior", font: "Tamanho da fonte (pt)", circle: "Espessura do círculo (pt)", grid: "Grade da rede", legend: "Legenda", source: "OpenStereo no GitHub: programa completo e código-fonte", privacy: "Seus dados ficam neste computador: tudo é calculado no navegador e nada é enviado a um servidor.", net: "Estereograma", rose: "Roseta", fabric: "Fábrica", empty: "Abra uma tabela, cole algumas medidas ou escolha um exemplo.", cancel: "Cancelar", next: "Avançar", import: "Importar", name: "Nome", type: "Tipo de dado", sample: "Dados de exemplo…", export: "Exportar", remove: "Remover", fold: "Recolher tudo", unfold: "Expandir tudo", layers: "Camadas de {n}", close: "Fechar", project: "Projeto (.osproj)", openproject: "Abrir…", save: "Salvar…", savenow: "Salvar", saveproject: "Salvar o projeto", filename: "Nome do arquivo", savehint: "O arquivo vai para a pasta de downloads do navegador. Para escolher a pasta a cada vez, ligue \"Sempre perguntar onde salvar arquivos\" nas configurações do navegador.", report: "Estatística", unrotate: "Desfazer rotação", rotate: "Girar", howto: "Arraste para girar. Shift+arrastar, ou dois dedos, gira em torno do centro.", savedas: "Salvo: {n}", replace: "Abrir um projeto substitui os dados atuais. Continuar?", notshown: "Guardado no projeto, mas não mostrado aqui: {n}", rows: "{n} linhas", pasted: "dados colados", left: "Ficaram de fora {n} falhas com a estria longe demais do plano", python: "Iniciando o Python…", packages: "Carregando numpy e matplotlib…", openstereo: "Carregando o OpenStereo…", working: "Desenhando…", slow: "Ainda calculando… um bootstrap pode levar cerca de um minuto", ready: "Pronto", failed: "Não foi possível iniciar: {e}" },
+  en: { data: "Data", open: "Open data…", paste: "Paste data…", drop: "Text or Excel (.xlsx). You can also drop a table or a project here.", view: "Projection", projection: "Projection", area: "Equal-area (Schmidt)", angle: "Equal-angle (Wulff)", hemisphere: "Hemisphere", lower: "Lower", upper: "Upper", font: "Font size (pt)", circle: "Circle width (pt)", grid: "Net grid", legend: "Legend", source: "OpenStereo on GitHub: full program and source code", home: "Back to the SPAMLab-USP home page", paleostress: "Paleostress", inversion: "Dataset / layer", noinversion: "In a fault dataset, tick \"Paleostress\" or \"Right dihedra\" to see its diagrams here.", privacy: "Your data stays on this computer: everything is computed in the browser and nothing is sent to a server.", net: "Stereonet", rose: "Rose diagram", fabric: "Fabric", empty: "Open a table, paste some measurements or choose an example.", cancel: "Cancel", next: "Next", import: "Import", name: "Name", type: "Data type", sample: "Example data…", export: "Export", remove: "Remove", fold: "Collapse all", unfold: "Expand all", layers: "Layers of {n}", close: "Close", project: "Project (.osproj)", openproject: "Open…", save: "Save…", savenow: "Save", saveproject: "Save the project", filename: "File name", savehint: "The file goes to the browser's downloads folder. To choose the folder each time, turn on \"Always ask you where to save files\" in the browser's settings.", report: "Statistics", unrotate: "Undo rotation", rotate: "Rotate", howto: "Drag to rotate. Shift+drag, or two fingers, spins about the centre.", savedas: "Saved: {n}", replace: "Opening a project replaces the current data. Continue?", notshown: "Kept in the project but not shown here: {n}", rows: "{n} rows", pasted: "pasted data", left: "Left out: {n} faults whose slickenline is too far from the plane", python: "Starting Python…", packages: "Loading numpy and matplotlib…", openstereo: "Loading OpenStereo…", working: "Drawing…", slow: "Still computing… a bootstrap can take a minute or so", ready: "Ready", failed: "Could not start: {e}" },
+  pt_BR: { data: "Dados", open: "Abrir dados…", paste: "Colar dados…", drop: "Texto ou Excel (.xlsx). Também dá para arrastar uma tabela ou um projeto até aqui.", view: "Projeção", projection: "Projeção", area: "Igual-área (Schmidt)", angle: "Igual-ângulo (Wulff)", hemisphere: "Hemisfério", lower: "Inferior", upper: "Superior", font: "Tamanho da fonte (pt)", circle: "Espessura do círculo (pt)", grid: "Grade da rede", legend: "Legenda", source: "OpenStereo no GitHub: programa completo e código-fonte", home: "Voltar à página inicial do SPAMLab-USP", paleostress: "Paleotensão", inversion: "Dados / camada", noinversion: "Num conjunto de falhas, marque \"Paleotensão\" ou \"Diedros retos\" para ver os diagramas aqui.", privacy: "Seus dados ficam neste computador: tudo é calculado no navegador e nada é enviado a um servidor.", net: "Estereograma", rose: "Roseta", fabric: "Fábrica", empty: "Abra uma tabela, cole algumas medidas ou escolha um exemplo.", cancel: "Cancelar", next: "Avançar", import: "Importar", name: "Nome", type: "Tipo de dado", sample: "Dados de exemplo…", export: "Exportar", remove: "Remover", fold: "Recolher tudo", unfold: "Expandir tudo", layers: "Camadas de {n}", close: "Fechar", project: "Projeto (.osproj)", openproject: "Abrir…", save: "Salvar…", savenow: "Salvar", saveproject: "Salvar o projeto", filename: "Nome do arquivo", savehint: "O arquivo vai para a pasta de downloads do navegador. Para escolher a pasta a cada vez, ligue \"Sempre perguntar onde salvar arquivos\" nas configurações do navegador.", report: "Estatística", unrotate: "Desfazer rotação", rotate: "Girar", howto: "Arraste para girar. Shift+arrastar, ou dois dedos, gira em torno do centro.", savedas: "Salvo: {n}", replace: "Abrir um projeto substitui os dados atuais. Continuar?", notshown: "Guardado no projeto, mas não mostrado aqui: {n}", rows: "{n} linhas", pasted: "dados colados", left: "Ficaram de fora {n} falhas com a estria longe demais do plano", python: "Iniciando o Python…", packages: "Carregando numpy e matplotlib…", openstereo: "Carregando o OpenStereo…", working: "Desenhando…", slow: "Ainda calculando… um bootstrap pode levar cerca de um minuto", ready: "Pronto", failed: "Não foi possível iniciar: {e}" },
 };
 const SAMPLES = ["tocher.txt", "qplot_rhr.txt", "angelier_1979.txt", "lineaments_length.txt", "small.txt"];
 const $ = (id) => document.getElementById(id);
@@ -41,6 +41,8 @@ let state = { items: [], view: {} }, plot = "stereonet", url = null, drawing = f
 const folded = new Set(); // uids of the collapsed datasets
 let unsaved = false; // changed since the last save, for the warning on leaving the page
 let styled = null, treeKey = ""; // the layer whose style is shown, {uid, index}
+let chosen = null; // the inversion of the Paleostress tab, {uid, index}
+const isChosen = (x) => chosen && x.uid === chosen.uid && x.index === chosen.index;
 const isStyled = (it, l) => styled && styled.uid === it.uid && styled.index === l.index;
 
 function show(next) {
@@ -53,10 +55,20 @@ function show(next) {
   const pressed = state.items.flatMap((it) => it.layers.map((l) => String(!!isStyled(it, l))));
   all("#items .row button").forEach((b, i) => { b.ariaPressed = pressed[i]; });
   foldButton();
+  inversions();
   $("unrotate").hidden = !state.rotated || plot !== "stereonet";
   $("save-project").disabled = !state.items.length;
   for (const c of all("[data-view]")) { const v = state.view[c.dataset.view]; c.type === "checkbox" ? (c.checked = v) : (c.value = v); }
 }
+
+function inversions() { // the list of the Paleostress tab: the visible inversions
+  const list = state.inversions ?? [];
+  if (!list.some(isChosen)) chosen = list[0] ?? null;
+  $("inversion").replaceChildren(...list.map((x, i) => el("option", { value: i, textContent: x.label })));
+  $("inversion").value = list.findIndex(isChosen);
+  $("inversion").hidden = plot !== "paleostress" || list.length < 2;
+}
+$("inversion").onchange = () => { chosen = state.inversions[$("inversion").value]; redraw(); };
 
 function branch(it) {
   const tick = (label, change) => { const c = el("input", { type: "checkbox", ariaLabel: label }); c.onchange = () => edit(...change(c.checked)); return c; };
@@ -94,11 +106,15 @@ async function openStyle(uid, index) {
   try {
     const form = await python("get_style", uid, index);
     styled = { uid, index };
+    const inversion = state.inversions.find((x) => x.uid === uid && x.index === index);
+    const other = inversion && !isChosen(inversion);
+    if (inversion) chosen = inversion;
     $("style-title").textContent = `${form.label} — ${form.item}`;
     $("style-form").replaceChildren(...form.options.map((o) => control(uid, index, o)));
     $("style").hidden = false;
     $("style").scrollTop = 0;
     show(state);
+    if (other && plot === "paleostress") await redraw();
   } catch (e) { status(e.message, true); }
 }
 
@@ -130,6 +146,7 @@ async function edit(name, ...args) {
 
 // one drawing at a time; changes made meanwhile are drawn once, at the end
 const page = (body) => `<!DOCTYPE html><html lang="${document.documentElement.lang}"><meta charset="utf-8"><title>OpenStereo</title><body>${body}</body></html>`;
+const inversion = () => (plot === "paleostress" && chosen ? [chosen.uid, chosen.index] : []);
 const narrow = matchMedia("(max-width: 760px)"); // as in style.css
 $("view").open = !narrow.matches; // on a phone the plot is below: leave it closer
 narrow.onchange = () => redraw();
@@ -141,8 +158,9 @@ async function redraw() {
   try {
     do {
       again = false;
-      const empty = !state.items.length;
+      const empty = !state.items.length || (plot === "paleostress" && !chosen);
       const text = plot === "report";
+      $("empty").textContent = t(state.items.length ? "noinversion" : "empty");
       $("empty").hidden = !empty; $("figure").hidden = empty || text; $("report").hidden = empty || !text;
       for (const b of all("[data-save]")) { b.disabled = empty; b.hidden = (b.dataset.save === "html") !== text; }
       if (empty) { status(t("ready")); continue; }
@@ -153,7 +171,7 @@ async function redraw() {
         status(t("ready"));
         continue;
       }
-      const svg = await python("draw", plot, "svg", true, narrow.matches);
+      const svg = await python("draw", plot, "svg", true, narrow.matches, ...inversion());
       const old = url;
       $("figure").src = url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
       await $("figure").decode().catch(() => {}); // (an image replaced meanwhile)
@@ -171,6 +189,7 @@ let turning = null; // {ready, kind, first, from, to, done}
 const turns = () => $("rotate").ariaPressed === "true" && plot === "stereonet";
 function tools() {
   $("rotate").hidden = plot !== "stereonet";
+  inversions();
   $("unrotate").hidden = !state.rotated || plot !== "stereonet";
   figure.classList.toggle("turns", turns());
 }
@@ -364,11 +383,11 @@ for (const b of all("[data-plot]")) b.onclick = () => { plot = b.dataset.plot; f
 const figureNames = {}; // the last name given to each plot
 for (const b of all("[data-save]")) b.onclick = async () => {
   const kind = b.dataset.save, type = { svg: "image/svg+xml", pdf: "application/pdf", png: "image/png", html: "text/html" }[kind];
-  const what = plot; // (the tab may change while the file is made)
+  const what = plot, target = inversion(); // (they may change while the file is made)
   try {
     const name = await saveAs(`${t("export")} ${kind.toUpperCase()}`, figureNames[what] ?? `${projectName}-${what}`, kind, type, async () => {
       status(t("working"));
-      return kind === "html" ? page(await python("report")) : python("draw", what, kind);
+      return kind === "html" ? page(await python("report")) : python("draw", what, kind, false, false, ...target);
     });
     if (name === null) return;
     figureNames[what] = name;
@@ -390,6 +409,7 @@ try {
   for (const c of needPython()) c.disabled = false;
   document.title = `OpenStereo Web ${first.version}`;
   $("report").title = t("report");
+  $("inversion").ariaLabel = $("inversion").title = t("inversion");
   show(first);
   await redraw();
   status(`${t("ready")} — OpenStereo ${first.version} (${((performance.now() - t0) / 1000).toFixed(1)} s)`);

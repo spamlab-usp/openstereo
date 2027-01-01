@@ -10,7 +10,7 @@
 </head>
 <body>
 <header>
-  <h1>OpenStereo <span>Web</span></h1>
+  <h1><a href="https://www.spamlab.iag.usp.br/">SPAMLab-USP</a> OpenStereo <span>Web</span></h1>
   <p id="status" role="status"></p>
   <select id="language" aria-label="Language"><option value="en">English</option><option value="pt_BR">Português</option></select>
 </header>
@@ -47,14 +47,16 @@
     </details></section>
     <p class="hint" data-t="privacy"></p>
     <p class="hint"><a href="https://github.com/spamlab-usp/openstereo" target="_blank" rel="noopener" data-t="source"></a></p>
+    <p class="hint"><a href="https://www.spamlab.iag.usp.br/" data-t="home"></a></p>
   </aside>
   <section id="stage">
     <nav>
       <button data-plot="stereonet" aria-pressed="true" data-t="net"></button>
       <button data-plot="rose" aria-pressed="false" data-t="rose"></button>
       <button data-plot="fabric" aria-pressed="false" data-t="fabric"></button>
+      <button data-plot="paleostress" aria-pressed="false" data-t="paleostress"></button>
       <button data-plot="report" aria-pressed="false" data-t="report"></button>
-      <span class="tools"><button id="rotate" type="button" aria-pressed="false" data-t="rotate"></button><button id="unrotate" type="button" data-t="unrotate" hidden></button></span>
+      <span class="tools"><button id="rotate" type="button" aria-pressed="false" data-t="rotate"></button><button id="unrotate" type="button" data-t="unrotate" hidden></button><select id="inversion" hidden></select></span>
       <span class="gap"></span>
       <button data-save="svg">SVG</button><button data-save="pdf">PDF</button><button data-save="png">PNG</button><button data-save="html" hidden>HTML</button>
     </nav>
