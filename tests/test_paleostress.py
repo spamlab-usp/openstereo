@@ -401,22 +401,85 @@ def test_vavrycuk_bootstrap_seeds_do_not_collide():
 
 
 def test_default_method_and_vavrycuk_note():
-    # a36 report: Mostafa by default (exact on noise-free synthetic data);
-    # the report says that Vavrycuk's method is for focal mechanisms
+    # Shan by default (as accurate as Mostafa, robust to wrong senses); the report says that Vavrycuk's method is for focal mechanisms
     from openstereo.importers import ImportSpec, build_dataset
     from openstereo.project import Project
     from openstereo.report import item_report
     from openstereo.project import PaleostressStyle
-    assert PaleostressStyle().method == "mostafa"
+    assert PaleostressStyle().method == "shan"
     from test_core import DATA
     it = Project().add("f", build_dataset(read_table(DATA / "normal_faults.txt"),
                                           ImportSpec("faults", [0, 1, 2, 3, 4])))
     lyr = it.layer("paleostress")
-    assert lyr.style.method == "mostafa"
+    assert lyr.style.method == "shan"
     lyr.visible = True
-    assert "Mostafa (2005)" in item_report(it) and "meant for focal mechanisms" not in item_report(it)
+    assert "Shan et al. (2004)" in item_report(it) and "meant for focal mechanisms" not in item_report(it)
     lyr.style.method = "vavrycuk"
     assert "meant for focal mechanisms" in item_report(it)
+
+
+def test_tensor_angle():
+    from openstereo.core.paleostress import tensor_angle
+    T = np.diag([-1.0, -0.4, 0.0])
+    assert tensor_angle(T, 3.0 * T + 5.0 * np.eye(3)) < 1e-5  # size and pressure do not count
+    assert abs(tensor_angle(T, -T) - 180.0) < 1e-5
+    assert abs(tensor_angle(np.diag([1.0, -1.0, 0.0]), np.diag([1.0, 1.0, -2.0])) - 90.0) < 1e-9
+    with pytest.raises(ValueError, match="isotropic"):
+        tensor_angle(T, np.eye(3))
+
+
+def test_warning_when_faults_do_not_constrain_the_tensor():
+    """Fry and Shan against Michael: silent on varied planes, a warning on a
+    single fault set whose Shan tensor is wrong, and a note when Michael cannot
+    run. Shown by the report and by both plots."""
+    import matplotlib
+    matplotlib.use("Agg")
+    from matplotlib.figure import Figure
+    from matplotlib.text import Text
+    from openstereo.core.datasets import FaultSet
+    from openstereo.core.orientation import normalize
+    from openstereo.core.paleostress import tensor_angle
+    from openstereo.plotting.paleostress_plot import PaleostressRenderer
+    from openstereo.plotting.stereonet import StereonetRenderer
+    from openstereo.project import Project, stress_warning
+    from openstereo.report import item_report
+    stress = np.diag([0.0, -0.4, -1.0])  # normal faulting, sigma1 vertical, sigma3 E-W
+
+    def faults(centre, scatter, known=30):
+        rng = np.random.default_rng(3)
+        n = normalize(np.asarray(centre) + scatter * rng.normal(size=(30, 3)))
+        n[n[:, 2] < 0] *= -1
+        t = n @ stress
+        s = normalize(normalize(t - np.sum(t * n, axis=1, keepdims=True) * n) + 0.15 * rng.normal(size=n.shape))
+        s = normalize(s - np.sum(s * n, axis=1, keepdims=True) * n)
+        s[s[:, 2] > 0] *= -1  # normal sense, as written below
+        dd, dip = vector_to_line(-n)
+        tr, pl = vector_to_line(s)
+        return FaultSet((dd + 180.0) % 360.0, 90.0 - dip, tr, pl, ["N"] * known + ["U"] * (30 - known))
+
+    def shown(data):
+        pr = Project()
+        it = pr.add("f", data)
+        for lyr in it.layers:
+            lyr.visible = lyr.kind == "paleostress"
+        out = [item_report(it)]
+        for cls, args in ((StereonetRenderer, ()), (PaleostressRenderer, ((it, it.layer("paleostress")),))):
+            fig = Figure(figsize=(8, 6))
+            cls(fig).draw(pr, *args)
+            out.append("\n".join(t.get_text() for t in fig.findobj(Text)))
+        return out
+
+    varied, one_set = faults([0, 0, 0.5], 1.0), faults([0.87, 0.0, 0.5], 0.1)
+    assert tensor_angle(varied.paleostress("shan").tensor, stress) < 15
+    assert stress_warning(varied, varied.paleostress("shan")) is None
+    assert not any("constrained" in t or "not checked" in t for t in shown(varied))
+    res = one_set.paleostress("shan")
+    assert tensor_angle(res.tensor, stress) > 30
+    assert stress_warning(one_set, res)[0] == "stress poorly constrained"
+    assert stress_warning(one_set, one_set.paleostress("michael")) is None
+    assert all("stress poorly constrained" in t for t in shown(one_set))
+    few = faults([0, 0, 0.5], 1.0, known=4)
+    assert all("reliability not checked" in t for t in shown(few))
 
 
 def test_rotation_drag_drafts_of_maps(faults):

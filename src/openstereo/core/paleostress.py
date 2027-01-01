@@ -62,7 +62,8 @@ from ..i18n import N_  # labels translated where shown
 
 __all__ = ["METHODS", "StressResult", "invert", "stress_regime", "shmax_azimuth", "mohr_points",
            "dilation_tendency", "slip_tendency", "max_slip_tendency", "frictional_limit_ratio",
-           "BootstrapResult", "bootstrap"]
+           "BootstrapResult", "bootstrap", "tensor_angle", "SENSE_FREE_METHODS", "MICHAEL_LIMIT_DEG",
+           "MICHAEL_MIN_FAULTS"]
 
 METHODS = {  # in chronological order (as listed in the interface)
     "turner": N_("Turner (1953) PTN"),
@@ -99,6 +100,26 @@ class StressResult:
     def attitudes(self) -> list[tuple[float, float]]:
         t, p = vector_to_line(self.axes)
         return [(float(a), float(b)) for a, b in zip(t, p)]
+
+
+# Fry and Shan can be badly wrong, even reversed, when the fault planes vary
+# little. Warn when their tensor is more than this angle (deg) from Michael's
+# (1984): on 5261 random synthetic fault sets this flagged 92 % of the results
+# more than 30 deg from the true tensor and 8-9 % of the others.
+SENSE_FREE_METHODS = ("fry", "shan")
+MICHAEL_LIMIT_DEG = 30.0
+MICHAEL_MIN_FAULTS = 5  # faults of known sense that Michael (1984) needs
+
+
+def tensor_angle(A: np.ndarray, B: np.ndarray) -> float:
+    """Angle (deg) between two stress tensors as vectors of their deviatoric
+    parts: 0 = same axes and stress ratio, 180 = the reverse stress."""
+    A = A - np.trace(A) / 3.0 * _E
+    B = B - np.trace(B) / 3.0 * _E
+    size = np.linalg.norm(A) * np.linalg.norm(B)
+    if size == 0:
+        raise ValueError("isotropic stress: angle between tensors undefined")
+    return float(np.degrees(np.arccos(np.clip(np.sum(A * B) / size, -1.0, 1.0))))
 
 
 # ------------------------------------------------------------------ helpers
@@ -367,8 +388,8 @@ def invert(n_all: np.ndarray, s_all: np.ndarray, known: np.ndarray, method: str,
                     second_plane=idx_known[second], instability=inst, normals=n_sel, slips=s_sel)
         return _result(method, T, None, n_use, s_use, idx_known, info)
     if method == "michael":
-        if len(idx_known) < 5:
-            raise ValueError("Michael (1984) needs at least 5 faults with known sense of slip")
+        if len(idx_known) < MICHAEL_MIN_FAULTS:
+            raise ValueError(f"Michael (1984) needs at least {MICHAEL_MIN_FAULTS} faults with known sense of slip")
         return _result(method, _michael(nk, sk), None, n_all, s_all, idx_known, info)
     if method in ("angelier", "mostafa"):
         if lam is None or lam <= 0:

@@ -1916,6 +1916,15 @@ msgstr "Iterações: {n}"
 msgid " (not converged)"
 msgstr " (não convergiu)"
 
+#: plotting/paleostress_plot.py plotting/stereonet.py
+#, python-brace-format
+msgid ""
+"warning: {text}\n"
+"(see Statistics)"
+msgstr ""
+"aviso: {text}\n"
+"(ver Estatística)"
+
 #: plotting/paleostress_plot.py
 #, python-brace-format
 msgid "bootstrap failed: {error}"
@@ -2508,6 +2517,24 @@ msgstr "mesmo a grade mais fina é mais grossa: use um núcleo mais largo"
 #, python-brace-format
 msgid "grid ({spacing}°) coarser than the kernel ({scale}°): narrow peaks underestimated; {advice}"
 msgstr "grade ({spacing}°) mais grossa que o núcleo ({scale}°): picos estreitos subestimados; {advice}"
+
+#: project.py
+msgid "reliability not checked"
+msgstr "confiabilidade não verificada"
+
+#: project.py
+#, python-brace-format
+msgid "the check compares the result with Michael (1984), which needs {need} faults of known sense (here: {n})"
+msgstr "a verificação compara o resultado com o de Michael (1984), que precisa de {need} falhas de sentido conhecido (aqui: {n})"
+
+#: project.py
+msgid "stress poorly constrained"
+msgstr "tensão mal definida pelos dados"
+
+#: project.py
+#, python-brace-format
+msgid "the tensor is {angle}° from that of Michael (1984), more than {limit}°; the fault planes may vary too little or some senses of slip may be wrong: compare the methods before using the axes"
+msgstr "o tensor está a {angle}° do de Michael (1984), mais que {limit}°; os planos de falha podem variar pouco ou alguns sentidos podem estar errados: compare os métodos antes de usar os eixos"
 
 #: project.py
 msgid "crude"
@@ -3667,6 +3694,10 @@ msgid "not defined for this method (axes only)"
 msgstr "não definida neste método (só os eixos)"
 
 #: report.py
+msgid "Warning"
+msgstr "Aviso"
+
+#: report.py
 msgid "SHmax / SHmin azimuth"
 msgstr "Azimute de SHmax / SHmin"
 
@@ -3708,10 +3739,6 @@ msgstr "Nota"
 #: report.py
 msgid "Vavryčuk's method is meant for focal mechanisms, whose fault plane is unknown: it may replace a plane by the auxiliary one. For field faults, whose plane is known, use another method."
 msgstr "O método de Vavryčuk é feito para mecanismos focais, cujo plano de falha é desconhecido: ele pode trocar um plano pelo auxiliar. Para falhas de campo, cujo plano é conhecido, use outro método."
-
-#: report.py
-msgid "Warning"
-msgstr "Aviso"
 
 #: report.py
 msgid "plane choice did not converge"

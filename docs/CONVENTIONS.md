@@ -87,10 +87,19 @@ faults differ (the OpenStereo 2 project import says so).
 
 ## Paleostress inversion
 
-* The default method is **Mostafa (2005)** (Angelier's inversion iterated
-  with the λ of each fault): on noise-free synthetic data it recovers the
-  tensor exactly, as Fry and Shan do, while Angelier (1990), with a fixed λ,
-  is off by up to 8°. Projects keep the method they were saved with.
+* The default method is **Shan et al. (2004)**. On synthetic faults it is as
+  accurate as Mostafa (2005), the default up to 3.0.0a56, and better when some
+  senses of slip are unknown or wrong, because the sense only sets the sign of
+  the tensor. Projects keep the method they were saved with.
+* **Warning "stress poorly constrained"** (Fry and Shan): when the fault planes
+  vary little, e.g. a single fault set, these methods can be far from the true
+  tensor, even reversed. The legend and the Statistics report warn when their
+  tensor is more than 30° from that of Michael (1984), the angle being measured
+  between the deviatoric tensors as vectors (`project.stress_warning`). On new
+  synthetic fault sets this flagged 92 % of the results more than 30° from the
+  true tensor and 8-9 % of the others; about 4 % of the results without a
+  warning were still that wrong. With fewer than 5 faults of known sense Michael
+  cannot run, and the report says that the result was not checked.
 * **Vavryčuk (2014)** is meant for focal mechanisms, whose fault plane is not
   known: it chooses, for each event, the more unstable of the two nodal
   planes. On field faults, whose plane is known, it may replace planes by

@@ -1883,6 +1883,13 @@ msgstr ""
 msgid " (not converged)"
 msgstr ""
 
+#: plotting/paleostress_plot.py plotting/stereonet.py
+#, python-brace-format
+msgid ""
+"warning: {text}\n"
+"(see Statistics)"
+msgstr ""
+
 #: plotting/paleostress_plot.py
 #, python-brace-format
 msgid "bootstrap failed: {error}"
@@ -2458,6 +2465,24 @@ msgstr ""
 #: project.py
 #, python-brace-format
 msgid "grid ({spacing}°) coarser than the kernel ({scale}°): narrow peaks underestimated; {advice}"
+msgstr ""
+
+#: project.py
+msgid "reliability not checked"
+msgstr ""
+
+#: project.py
+#, python-brace-format
+msgid "the check compares the result with Michael (1984), which needs {need} faults of known sense (here: {n})"
+msgstr ""
+
+#: project.py
+msgid "stress poorly constrained"
+msgstr ""
+
+#: project.py
+#, python-brace-format
+msgid "the tensor is {angle}° from that of Michael (1984), more than {limit}°; the fault planes may vary too little or some senses of slip may be wrong: compare the methods before using the axes"
 msgstr ""
 
 #: project.py
@@ -3618,6 +3643,10 @@ msgid "not defined for this method (axes only)"
 msgstr ""
 
 #: report.py
+msgid "Warning"
+msgstr ""
+
+#: report.py
 msgid "SHmax / SHmin azimuth"
 msgstr ""
 
@@ -3658,10 +3687,6 @@ msgstr ""
 
 #: report.py
 msgid "Vavryčuk's method is meant for focal mechanisms, whose fault plane is unknown: it may replace a plane by the auxiliary one. For field faults, whose plane is known, use another method."
-msgstr ""
-
-#: report.py
-msgid "Warning"
 msgstr ""
 
 #: report.py

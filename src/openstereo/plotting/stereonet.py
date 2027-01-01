@@ -30,7 +30,7 @@ from ..core.orientation import to_lower_hemisphere, vector_to_line
 from ..core.density import fibonacci_hemisphere
 from ..core.projection import View
 from ..i18n import N_, _
-from ..project import GRID_DETAIL, Project, grid_warning
+from ..project import GRID_DETAIL, Project, grid_warning, stress_warning
 
 __all__ = ["StereonetRenderer", "view_from_settings", "contour_levels", "tendency_levels", "CARDINAL_LABELS"]
 
@@ -666,6 +666,9 @@ class StereonetRenderer:
                     if np.isfinite(res.ang).any() else "")
         handles.append(Line2D([], [], ls="none", label=f"{method} (n={res.n_faults}):\n"
                                                        f"{extra}{_(res.regime)}{mean_ang}"))
+        warn = stress_warning(d, res)
+        if warn:
+            handles.append(Line2D([], [], ls="none", label=_("warning: {text}\n(see Statistics)").format(text=warn[0])))
         if st.shmax and not view.is_rotated:
             handles += self._shmax_arrows(res.shmax, view, z)
         if st.stress_symbol and res.tensor is not None:

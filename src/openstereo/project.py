@@ -60,6 +60,28 @@ def grid_warning(res, n: float, grid: str) -> str | None:
         spacing=f"{spacing:.1f}", scale=f"{scale:.1f}", advice=advice)
 
 
+def stress_warning(data, res) -> tuple[str, str] | None:
+    """(short text, advice) when the inversion ``res`` (a StressResult of the
+    fault dataset ``data``) by Fry or Shan disagrees with Michael (1984), a sign
+    that the faults do not constrain the tensor, or cannot be compared with it;
+    None if they agree or for the other methods."""
+    from .core import paleostress as P
+    if res.method not in P.SENSE_FREE_METHODS:
+        return None
+    n = int(data.kinematics[2].sum())
+    if n < P.MICHAEL_MIN_FAULTS:
+        return (_("reliability not checked"),
+                _("the check compares the result with Michael (1984), which needs {need} faults of known sense "
+                  "(here: {n})").format(need=P.MICHAEL_MIN_FAULTS, n=n))
+    angle = P.tensor_angle(res.tensor, data.paleostress("michael").tensor)
+    if angle <= P.MICHAEL_LIMIT_DEG:
+        return None
+    return (_("stress poorly constrained"),
+            _("the tensor is {angle}° from that of Michael (1984), more than {limit}°; the fault planes may vary too "
+              "little or some senses of slip may be wrong: compare the methods before using the axes").format(
+                  angle=f"{angle:.0f}", limit=f"{P.MICHAEL_LIMIT_DEG:.0f}"))
+
+
 GRID_LABELS = {"crude": N_("crude"), "low": N_("low"), "medium": N_("medium"), "high": N_("high"),
                "very high": N_("very high")}
 
@@ -283,9 +305,9 @@ class PTStyle:
 
 @dataclass
 class PaleostressStyle:
-    # default Mostafa (a36 report): exact on noise-free synthetic data, where
-    # Angelier (1990) is off by up to 8 deg because of its fixed lambda
-    method: str = opt("mostafa", "Inversion method", "choice", choices={  # chronological
+    # default Shan: on synthetic faults as accurate as Mostafa, and better with
+    # unknown or wrong senses of slip; see stress_warning for its weak point
+    method: str = opt("shan", "Inversion method", "choice", choices={  # chronological
         "turner": "Turner (1953) PTN", "spang": "Spang (1972) NDA", "michael": "Michael (1984)",
         "angelier": "Angelier (1990) direct inversion", "fry": "Fry (1999)", "shan": "Shan et al. (2004)",
         "mostafa": "Mostafa (2005) iterative", "vavrycuk": "Vavryčuk (2014) joint inversion, focal mechanisms"})

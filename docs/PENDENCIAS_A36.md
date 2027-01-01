@@ -48,7 +48,8 @@ canto superior esquerdo, texto completo na barra de status), S33 (planar:
 Wyllie & Mah; escolha na janela da análise e em Propriedades).
 
 No 3.0.0a42, lote de P3 pequenos: Mostafa como padrão de
-paleotensão (projetos salvos mantêm o método) e nota no relatório de que o
+paleotensão (trocado por Shan depois do 3.0.0a56, com aviso
+`project.stress_warning`; projetos salvos mantêm o método) e nota no relatório de que o
 Vavryčuk é para mecanismos focais; aviso grade × largura do kernel
 (`project.grid_warning`, na legenda e no relatório); linhas dos planos
 nodais nas bolas de praia (botão na aba de mecanismos focais, ligado por

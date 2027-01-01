@@ -12,7 +12,7 @@ from .core.dihedra import METHODS as DMETHODS
 from .core.paleostress import METHODS
 from .i18n import _
 from .plotting.rose import rose_values
-from .project import GRID_DETAIL, GRID_LABELS, Project
+from .project import GRID_DETAIL, GRID_LABELS, Project, stress_warning
 
 
 
@@ -115,6 +115,9 @@ def item_report(item) -> str:
                 rows.append(_row("  " + _("Regime (Delvaux et al. 1997)"), f"{_(res.regime)} (R′ = {res.r_prime:.2f})"))
             else:
                 rows.append(_row("  " + _("Stress ratio"), _("not defined for this method (axes only)")))
+            warn = stress_warning(d, res)
+            if warn:
+                rows.append(_row("  " + _("Warning"), f"<b>{html.escape(warn[0])}</b> - {html.escape(warn[1])}"))
             rows.append(_row("  " + _("SHmax / SHmin azimuth"), f"{res.shmax:05.1f}° / {(res.shmax + 90) % 180:05.1f}°"))
             if np.isfinite(res.ang).any():
                 rows.append(_row("  " + _("ANG (slip vs. resolved shear)"), _("mean {mean}°, max {max}°").format(

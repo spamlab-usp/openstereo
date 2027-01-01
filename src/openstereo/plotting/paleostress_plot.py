@@ -9,7 +9,7 @@ from matplotlib.patches import Arc
 
 from ..core.paleostress import METHODS, mohr_points
 from ..i18n import _
-from ..project import Project
+from ..project import Project, stress_warning
 
 __all__ = ["PaleostressRenderer", "paleostress_targets"]
 
@@ -91,6 +91,9 @@ class PaleostressRenderer:
         if "iterations" in res.info:
             lines.append(_("Iterations: {n}").format(n=res.info["iterations"])
                          + ("" if res.info["converged"] else _(" (not converged)")))
+        warn = stress_warning(item.data, res)
+        if warn:
+            lines.append(_("warning: {text}\n(see Statistics)").format(text=warn[0]))
         main_text = fig.text(0.02, 0.02, "\n".join(lines), fontsize=fs, va="bottom", ha="left", family="monospace")
         boot_text = None
         if st.bootstrap:

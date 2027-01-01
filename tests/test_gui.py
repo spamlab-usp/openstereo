@@ -94,7 +94,7 @@ def test_full_workflow(window, tmp_path):
     for i in range(w.tabs.count()):
         w.tabs.setCurrentIndex(i)
         _process(app)
-    assert "Mostafa (2005)" in w.report.browser.toPlainText()  # default method (a36 report)
+    assert "Shan et al. (2004)" in w.report.browser.toPlainText()  # default method
 
     path = tmp_path / "p.osproj"
     ctl.save_project(path)
@@ -1427,7 +1427,7 @@ def test_properties_width_and_long_choices(window):
     combos = [c for c in w._docks[1].widget().findChildren(QComboBox) if c.findData("vavrycuk") >= 0]
     assert combos
     c = combos[0]
-    assert c.toolTip() == c.currentText() == "Mostafa (2005) iterative"
+    assert c.toolTip() == c.currentText() == "Shan et al. (2004)"
     assert c.view().minimumWidth() >= c.view().sizeHintForColumn(0)
     c.setCurrentIndex(c.findData("vavrycuk"))
     assert "Vavryčuk" in c.toolTip()
