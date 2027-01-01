@@ -189,6 +189,20 @@ shell.
   (x1 = N, x2 = E, x3 = baixo), convertidos para E, N, up.
 * Bootstraps e simulações sempre com semente explícita.
 
+## Economia de contexto
+
+* Localizar antes de ler: `grep -n` (ou Grep) e depois Read com
+  `offset`/`limit` só no trecho. Arquivos com mais de 500 linhas
+  (`test_gui.py`, `main_window.py`, `plot_widgets.py`, `stereonet.py`,
+  `project.py`…) nunca se leem inteiros.
+* Não reler um arquivo depois de editá-lo nem reler trechos já vistos na
+  sessão.
+* pytest sempre com `-q --tb=short`, saída por `| tail -30`; se falhar,
+  olhar só o teste que falhou.
+* Git: `git diff --stat` / `git log --oneline -10` primeiro; diff completo
+  só do arquivo que interessa.
+* Saídas longas de qualquer comando: filtrar com `grep`, `head` ou `tail`.
+
 ## Como trabalhar
 
 * Regras de código científico: falhar alto (sem `except` genérico nem valor
