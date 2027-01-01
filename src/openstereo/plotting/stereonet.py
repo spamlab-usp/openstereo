@@ -223,7 +223,7 @@ class StereonetRenderer:
         self.setup_axes(vs)
         ax = self.ax
         fs = vs.font_size
-        self.primitive = Circle((0, 0), 1.0, transform=ax.transData, fill=False, lw=1.2,
+        self.primitive = Circle((0, 0), 1.0, transform=ax.transData, fill=False, lw=vs.primitive_width,
                                 ec="black", zorder=PRIMITIVE_Z)
         ax.add_patch(Circle((0, 0), 1.0, fc="white", ec="none", zorder=-10))
         before = {id(a) for a in ax.get_children()}
@@ -319,7 +319,9 @@ class StereonetRenderer:
             # the 10-degree ticks include the cardinal ones; either can be on alone
             az = np.radians(np.arange(0, 360, 10 if vs.ticks else 90))
             segs = [[(np.sin(a), np.cos(a)), (1.025 * np.sin(a), 1.025 * np.cos(a))] for a in az]
-            ax.add_collection(LineCollection(segs, colors="black", linewidths=0.8, zorder=PRIMITIVE_Z + 1))
+            # thinner than the primitive, in proportion (0.8 pt with its default 1.2 pt)
+            ax.add_collection(LineCollection(segs, colors="black", linewidths=vs.primitive_width / 1.5,
+                                             zorder=PRIMITIVE_Z + 1))
         if vs.cardinal:
             sign = -1.0 if vs.hemisphere == "upper" else 1.0
             ax.text(0, 1.06, _(CARDINAL_LABELS["N"]), ha="center", va="bottom", fontsize=fs + 1, fontweight="bold")

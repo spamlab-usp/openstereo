@@ -124,6 +124,10 @@ RHR/mergulho; a importação RHR já existia e é escolhida pelo cabeçalho
 padrão 2, a única visível era a de C = 2, que ia de um máximo ao outro dos
 eixos; o C de cada conjunto continua no relatório).
 
+No 3.0.0a56: opção "Primitive circle width (pt)" na aba Projeção (`ViewSettings.primitive_width`,
+padrão 1,2 pt, antes fixo; as marcas de azimute acompanham na proporção 1,2 : 0,8), pedida ao testar a
+aba Figures do Arthur (PR #6), onde a rede é menor e o círculo ficava pesado.
+
 ## Adiado por decisão do usuário
 
 * **S6** (sentido indefinido quando a estria não tem componente na direção do

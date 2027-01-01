@@ -4,6 +4,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import numpy as np  # noqa: E402
+import pytest  # noqa: E402
 from matplotlib.colors import to_hex  # noqa: E402
 from matplotlib.figure import Figure  # noqa: E402
 
@@ -114,3 +115,28 @@ def test_woodcock_without_the_line_joining_the_axis_maxima():
         x, y = ln.get_xdata(), ln.get_ydata()
         if len(x) == 2:  # only the K = 1 diagonal is drawn across the frame
             assert not (np.allclose(x, [0, lim]) and np.allclose(y, [lim, 0]))
+
+
+def test_primitive_width(tmp_path):
+    """The circle's width is a view option; its ticks keep the proportion 1.2 : 0.8."""
+    import json
+    from matplotlib.collections import LineCollection
+
+    def widths(proj):
+        r = StereonetRenderer(Figure())
+        r.draw(proj)
+        ticks = [c for c in r.ax.collections if isinstance(c, LineCollection) and c.get_zorder() == PRIMITIVE_Z + 1]
+        assert r.errors == [] and len(ticks) == 1
+        return r.primitive.get_linewidth(), float(ticks[0].get_linewidth()[0])
+
+    proj, _it = _planes(poles=True, circles=False)
+    assert widths(proj) == pytest.approx((1.2, 0.8))
+    proj.view.primitive_width = 0.6
+    assert widths(proj) == pytest.approx((0.6, 0.4))
+    path = tmp_path / "p.osproj"
+    proj.save(path)
+    assert Project.load(path).view.primitive_width == 0.6
+    d = json.loads(path.read_text(encoding="utf-8"))
+    del d["view"]["primitive_width"]  # a project saved before the option
+    path.write_text(json.dumps(d), encoding="utf-8")
+    assert widths(Project.load(path)) == pytest.approx((1.2, 0.8))

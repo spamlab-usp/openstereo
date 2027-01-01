@@ -675,6 +675,7 @@ class ViewSettings:
     center_cross: bool = opt(True, "Centre cross", "bool")
     ticks: bool = opt(True, "10° tick marks", "bool")
     cardinal_ticks: bool = opt(True, "Cardinal tick marks (N, E, S, W)", "bool")
+    primitive_width: float = opt(1.2, "Primitive circle width (pt)", "float", min=0.1, max=5.0, step=0.1)
     cardinal: bool = opt(True, "Cardinal points", "bool")
     legend: bool = opt(True, "Legend", "bool")
     font_size: float = opt(9.0, "Font size", "float", min=5.0, max=20.0, step=0.5)

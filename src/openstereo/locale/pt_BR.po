@@ -3374,6 +3374,10 @@ msgid "Cardinal tick marks (N, E, S, W)"
 msgstr "Marcas dos pontos cardeais (N, L, S, O)"
 
 #: project.py
+msgid "Primitive circle width (pt)"
+msgstr "Espessura da primitiva (pt)"
+
+#: project.py
 msgid "Cardinal points"
 msgstr "Pontos cardeais"
 
