@@ -1204,7 +1204,7 @@ def test_undo_redo(window, monkeypatch):
         ctl.notify()
         _process(app)
     assert stack.count() == 2
-    monkeypatch.setattr(U, "MERGE_SECONDS", 0.0)
+    monkeypatch.setattr(U, "MERGE_SECONDS", -1.0)  # never merge, even if the clock has not advanced (Windows)
     poles.style.color = "#00ff00"
     ctl.notify()
     _process(app)
