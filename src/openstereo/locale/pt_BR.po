@@ -718,7 +718,7 @@ msgstr "Diagrama de roseta"
 
 #: gui/main_window.py project.py
 msgid "Fabric diagrams"
-msgstr "Diagramas de trama"
+msgstr "Diagramas de fábrica"
 
 #: gui/main_window.py
 msgid "3D"
@@ -3340,7 +3340,7 @@ msgstr "diagrama de roseta"
 
 #: project.py
 msgid "fabric diagrams"
-msgstr "diagramas de trama"
+msgstr "diagramas de fábrica"
 
 #: project.py
 #, python-brace-format
