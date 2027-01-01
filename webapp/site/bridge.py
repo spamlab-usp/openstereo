@@ -3,6 +3,7 @@ own modules as they are (nothing scientific is written here) and exchanges
 JSON text with worker.js. Errors are raised: the page shows them."""
 import io
 import json
+import time
 from dataclasses import fields, replace
 
 import matplotlib
@@ -18,6 +19,7 @@ from openstereo.core.io import read_table  # noqa: E402
 from openstereo.core.orientation import normalize  # noqa: E402
 from openstereo.core.paleostress import bootstrap_or_error  # noqa: E402
 from openstereo.core.projection import rotation_between, rotation_matrix  # noqa: E402
+from openstereo.history import MERGE_SECONDS, UNDO_LIMIT, ProjectState, describe, mergeable  # noqa: E402
 from openstereo.i18n import _  # noqa: E402
 from openstereo.importers import FAULT_KINDS, IMPORT_TYPES, ImportSpec, build_dataset, guess_spec  # noqa: E402
 from openstereo.importers import rejected_faults  # noqa: E402
@@ -63,13 +65,70 @@ drag = {}  # the rotation in progress
 pending = {}  # the table being imported: {"table": Table, "name": str}
 
 
+class History:
+    """Undo and redo, by states of the project, as in the desktop program."""
+
+    def __init__(self):
+        self.now = ProjectState(project)
+        self.done, self.undone = [], []  # steps: {before, after, parts, when}
+
+    def record(self):
+        """Keep what changed since the last state, if anything, as a step."""
+        if ProjectState.key_of(project) == self.now.key:
+            return
+        new, when = ProjectState(project), time.monotonic()
+        parts = new.changed_parts(self.now)
+        last = self.done[-1] if self.done and not self.undone else None
+        if last and when - last["when"] <= MERGE_SECONDS and mergeable(last["parts"], parts):
+            last.update(after=new, when=when)
+        else:
+            self.done.append({"before": self.now, "after": new, "parts": parts, "when": when})
+            del self.done[:-UNDO_LIMIT]
+        self.undone.clear()
+        self.now = new
+
+    def move(self, back):
+        source, target, side = (self.done, self.undone, "before") if back else (self.undone, self.done, "after")
+        if source:
+            step = source.pop()
+            target.append(step)
+            self.now = step[side]
+            self.now.apply(project)
+            step["when"] = -np.inf  # a later edit is a step of its own
+
+    def texts(self):
+        """What the next undo and redo would change (None: nothing)."""
+        return {name: describe(steps[-1]["before"], steps[-1]["after"]) if steps else None
+                for name, steps in (("undo", self.done), ("redo", self.undone))}
+
+
+history = History()
+
+
+def undo():
+    history.move(back=True)
+    return json.dumps(_state())
+
+
+def redo():
+    history.move(back=False)
+    return json.dumps(_state())
+
+
 def start(language):
     i18n.install(language)
     return json.dumps({"version": __version__, **_state()})
 
 
+def _changed():
+    """The state after an edit, which becomes a step of the history."""
+    history.record()
+    return _state()
+
+
 def _state():
     return {
+        **history.texts(),
         "items": [{"uid": it.uid, "name": it.name, "n": len(it.data), "visible": it.visible,
                    "layers": [{"index": i, "kind": lyr.kind, "label": lyr.display_label, "visible": lyr.visible}
                               for i, lyr in enumerate(it.layers) if lyr.target in PLOTS]}
@@ -102,12 +161,12 @@ def import_table(kind, columns_json, name):
     left_out = len(rejected_faults(table, spec)) if kind in FAULT_KINDS else 0
     project.add(name or pending["name"], data, source={"path": pending["name"], "spec": spec.to_dict()})
     pending.clear()
-    return json.dumps({"left_out": left_out, **_state()})
+    return json.dumps({"left_out": left_out, **_changed()})
 
 
 def set_layer(uid, index, visible):
     project.find(uid).layers[index].visible = bool(visible)
-    return json.dumps(_state())
+    return json.dumps(_changed())
 
 
 def _options(layer):
@@ -150,29 +209,29 @@ def set_style(uid, index, name, value):
     else:
         value = {"bool": bool, "color": str, "text": str}[m["widget"]](value)
     setattr(layer.style, name, value)
-    return json.dumps(_state())
+    return json.dumps(_changed())
 
 
 def set_item(uid, visible):
     project.find(uid).visible = bool(visible)
-    return json.dumps(_state())
+    return json.dumps(_changed())
 
 
 def remove_item(uid):
     project.remove(project.find(uid))
-    return json.dumps(_state())
+    return json.dumps(_changed())
 
 
 def set_view(key, value):
     if key not in VIEW:
         raise KeyError(key)
     setattr(project.view, key, type(getattr(project.view, key))(value))
-    return json.dumps(_state())
+    return json.dumps(_changed())
 
 
 def reset_rotation():
     project.view.rotation = ViewSettings().rotation
-    return json.dumps(_state())
+    return json.dumps(_changed())
 
 
 def report():
@@ -187,12 +246,13 @@ def open_project(path):
     """Replace the project by the one in an .osproj file (if it can be read).
     What belongs to plugins is kept and saved again, as the desktop program
     does; ``not_shown`` names it."""
-    global project
+    global project, history
     new = Project.load(path)
     kinds = [str(d.get("name", "?")) for d in new.unavailable]
     kinds += sorted({str(x.get("kind")) for it in new.items for x in it.unavailable_layers})
     kinds += sorted(new.unavailable_extras)
     project = new
+    history = History()
     return json.dumps({"not_shown": kinds, **_state()})
 
 
@@ -364,6 +424,8 @@ def _layout_paleostress(fig, r, narrow):
         return
     for t in texts:
         _wrap_artist(t, 0.95 * fig.bbox.width / len(texts) - 3 * margin, renderer)
+    if len(texts) == 2:
+        texts[1].set_x(0.5)  # where it goes if the first leaves room (it was wider before wrapping)
     r._fit(fig.axes[0], fig.axes[1:], texts, project.view.font_size)
 
 
@@ -429,7 +491,7 @@ def drag_to(kind, first, x0, y0, x1, y1):
 
 def drag_end():
     drag.clear()
-    return json.dumps(_state())
+    return json.dumps(_changed())
 
 
 def draw(plot, fmt, screen=False, narrow=False, *target):

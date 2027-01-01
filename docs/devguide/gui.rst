@@ -233,7 +233,8 @@ event-loop pass, a comparison of the project with the last snapshot
 (``UndoHistory.record``). If it differs, one ``QUndoCommand`` with both
 states is pushed to a ``QUndoStack`` (limit 200).
 
-A ``ProjectState`` copies what is editable (the list of items, with names,
+A ``ProjectState`` (``openstereo/history.py``, without Qt: OpenStereo Web uses
+it too) copies what is editable (the list of items, with names,
 visibility, layers, copies of the styles, and the view settings) and
 *shares* the datasets, caches included, so a snapshot costs about half a
 millisecond. Consecutive changes to the same layer or the view less than a

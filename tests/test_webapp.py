@@ -18,6 +18,7 @@ DATA = Path(__file__).resolve().parents[1] / "src" / "openstereo" / "resources" 
 @pytest.fixture
 def project(monkeypatch):
     monkeypatch.setattr(bridge, "project", Project())
+    monkeypatch.setattr(bridge, "history", bridge.History())
     for name in ("angelier_1979", "tocher"):
         guess = json.loads(bridge.open_table(str(DATA / f"{name}.txt"), name))["guess"]
         bridge.import_table(guess["kind"], json.dumps(guess["columns"]), name)
@@ -96,6 +97,52 @@ def test_paleostress_diagrams_stay_inside(project, narrow, font_size):
             assert box.x0 >= 0 and box.x1 <= fig.bbox.x1 and not any(box.overlaps(b) for b in boxes)
         for fmt in ("svg", "pdf", "png"):
             assert bridge.draw("paleostress", fmt, False, False, *target)
+
+
+def test_undo_and_redo(project, monkeypatch):
+    monkeypatch.setattr(bridge, "MERGE_SECONDS", -1.0)
+    item = project.items[1]
+    uid, data = item.uid, item.data
+    size = item.layers[0].style.size
+    assert json.loads(bridge.set_style(uid, 0, "size", size + 1))["undo"] == "change of tocher"
+    bridge.set_view("grid", True)
+    state = json.loads(bridge.remove_item(uid))
+    assert state["undo"] == "remove dataset" and state["redo"] is None and len(state["items"]) == 1
+    state = json.loads(bridge.undo())
+    assert [it["uid"] for it in state["items"]][1] == uid and state["redo"] == "remove dataset"
+    assert project.find(uid).data is data
+    bridge.undo()
+    assert not project.view.grid and project.find(uid).layers[0].style.size == size + 1
+    bridge.undo()
+    assert project.find(uid).layers[0].style.size == size
+    bridge.redo()
+    assert project.find(uid).layers[0].style.size == size + 1
+    assert json.loads(bridge.set_item(uid, False))["redo"] is None  # a new edit drops the redo steps
+    for _step in range(4):
+        state = json.loads(bridge.undo())
+    assert state["items"] == [] and state["undo"] is None
+    assert json.loads(bridge.undo())["items"] == []  # nothing left: no change
+
+
+def test_quick_changes_of_a_layer_are_one_step(project, monkeypatch):
+    monkeypatch.setattr(bridge, "MERGE_SECONDS", 1e9)
+    uid = project.items[1].uid
+    size = project.items[1].layers[0].style.size
+    for k in (1, 2, 3):
+        bridge.set_style(uid, 0, "size", size + k)
+    bridge.undo()
+    assert project.find(uid).layers[0].style.size == size
+    bridge.redo()
+    assert project.find(uid).layers[0].style.size == size + 3
+    bridge.set_style(uid, 0, "size", size + 4)  # after a redo: a step of its own
+    bridge.undo()
+    assert project.find(uid).layers[0].style.size == size + 3
+
+
+def test_opening_a_project_forgets_the_history(project, tmp_path):
+    bridge.save_project(str(tmp_path / "p.osproj"))
+    state = json.loads(bridge.open_project(str(tmp_path / "p.osproj")))
+    assert len(state["items"]) == 2 and state["undo"] is None and state["redo"] is None
 
 
 def test_hidden_inversions_are_not_offered(project):

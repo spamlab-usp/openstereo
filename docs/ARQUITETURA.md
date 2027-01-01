@@ -487,7 +487,8 @@ seguinte:
   objetivo do `optimize_k` do auttitude/OS2 (tocher: k = 81,0), exato até
   3000 medidas (matriz n×n); Robin & Jowett (1986), k = 2(1 + n/σ²). O k
   usado aparece na legenda e no relatório.
-* **Desfazer/refazer** (`gui/undo.py`): em vez de um comando por ação,
+* **Desfazer/refazer** (`gui/undo.py`; estados em
+  `history.py`, sem Qt, usado também pela versão web): em vez de um comando por ação,
   instantâneos. `Controller.notify` agenda, ao fim da passada do laço de
   eventos, a comparação do projeto com o último instantâneo; se mudou, um
   passo com os dois estados vai para a `QUndoStack`. Os datasets são

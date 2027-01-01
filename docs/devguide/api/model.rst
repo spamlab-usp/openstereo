@@ -12,3 +12,7 @@ Project model and import
 .. automodule:: openstereo.report
    :members:
    :show-inheritance:
+
+.. automodule:: openstereo.history
+   :members:
+   :show-inheritance:

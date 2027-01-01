@@ -1696,32 +1696,32 @@ msgstr ""
 msgid "Dark"
 msgstr ""
 
-#: gui/undo.py
+#: history.py
 msgid "add dataset"
 msgstr ""
 
-#: gui/undo.py
+#: history.py
 msgid "remove dataset"
 msgstr ""
 
-#: gui/undo.py
+#: history.py
 msgid "change datasets"
 msgstr ""
 
-#: gui/undo.py
+#: history.py
 msgid "rotation"
 msgstr ""
 
-#: gui/undo.py
+#: history.py
 msgid "view settings"
 msgstr ""
 
-#: gui/undo.py
+#: history.py
 #, python-brace-format
 msgid "change of {name}"
 msgstr ""
 
-#: gui/undo.py
+#: history.py
 msgid "changes"
 msgstr ""
 

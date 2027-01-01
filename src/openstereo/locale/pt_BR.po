@@ -1720,32 +1720,32 @@ msgstr "Claro"
 msgid "Dark"
 msgstr "Escuro"
 
-#: gui/undo.py
+#: history.py
 msgid "add dataset"
 msgstr "adição de conjunto de dados"
 
-#: gui/undo.py
+#: history.py
 msgid "remove dataset"
 msgstr "remoção de conjunto de dados"
 
-#: gui/undo.py
+#: history.py
 msgid "change datasets"
 msgstr "mudança nos conjuntos de dados"
 
-#: gui/undo.py
+#: history.py
 msgid "rotation"
 msgstr "rotação"
 
-#: gui/undo.py
+#: history.py
 msgid "view settings"
 msgstr "configuração da vista"
 
-#: gui/undo.py
+#: history.py
 #, python-brace-format
 msgid "change of {name}"
 msgstr "mudança em {name}"
 
-#: gui/undo.py
+#: history.py
 msgid "changes"
 msgstr "mudanças"
 

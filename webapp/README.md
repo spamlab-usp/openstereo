@@ -34,6 +34,8 @@ and open <http://127.0.0.1:8765> (opening `index.html` from the disk does not wo
   be rotated with the mouse or the fingers, by the program's `BlitDrag`.
 * Paleostress diagrams: Mohr diagram with the ANG and RUP histograms, or the
   right-dihedra diagnostics.
+* Undo and redo (also Ctrl+Z, Ctrl+Shift+Z and Ctrl+Y), with the states of the desktop
+  program (`openstereo/history.py`).
 * Statistics report; SVG, PDF, PNG (300 dpi) and HTML files; English and Portuguese
   (`?lang=pt_BR`).
 * Opens and saves `.osproj` projects. What belongs to plugins is kept in the file but not
@@ -41,7 +43,7 @@ and open <http://127.0.0.1:8765> (opening `index.html` from the disk does not wo
 * Paleostress bootstrap up to 1000 replicates, or 50 with Mostafa (2005), which is slow in
   the browser (`MAX_BOOT` in `bridge.py`).
 
-Not yet: selection, undo, 3-D view, plugins.
+Not yet: selection, 3-D view, plugins.
 
 ## Publish
 
