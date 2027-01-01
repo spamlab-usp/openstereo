@@ -19,6 +19,13 @@ numerical core independent of the interface and a GIS-like layer panel.
 
 ![OpenStereo: density contours, great circles and eigenvectors of the Tocher sample data](docs/images/stereonet.png)
 
+## Try it in the browser
+
+[OpenStereo Web](https://www.spamlab.iag.usp.br/openstereo/) runs on a
+computer or a phone with nothing to install. It is a smaller version, without
+plugins, 3-D view or data selection. Your data stay on your device: nothing is
+sent to a server. Its code is in [`webapp/`](webapp/README.md).
+
 ## Download
 
 Portable packages (nothing to install: Python, Qt, NumPy and Matplotlib are
