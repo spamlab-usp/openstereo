@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from mpl_toolkits.mplot3d import proj3d
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "webapp" / "site"))
 import bridge  # noqa: E402
@@ -21,6 +22,7 @@ DATA = Path(__file__).resolve().parents[1] / "src" / "openstereo" / "resources" 
 def project(monkeypatch):
     monkeypatch.setattr(bridge, "project", Project())
     monkeypatch.setattr(bridge, "selection", {})
+    monkeypatch.setattr(bridge, "camera", dict(bridge.camera))
     monkeypatch.setattr(bridge, "history", bridge.History())
     for name in ("angelier_1979", "tocher"):
         guess = json.loads(bridge.open_table(str(DATA / f"{name}.txt"), name))["guess"]
@@ -209,11 +211,59 @@ def test_what_is_hidden_is_not_selected(project):
     assert state["selection"] is None and [x["name"] for x in state["selectable"]] == ["angelier_1979"]
 
 
+@pytest.mark.parametrize("narrow", [False, True])
+@pytest.mark.parametrize("hemisphere", ["lower", "upper", "both"])
+def test_3d_view_and_legend_apart(project, narrow, hemisphere):
+    project.view3d.hemisphere = hemisphere
+    for it in project.items:
+        for lyr in it.layers:
+            lyr.visible = True
+    fig, r = bridge._figure("3d", narrow, 100)
+    assert not r.errors
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    legend = fig.legends[0].get_window_extent(renderer)
+    assert legend.x0 >= 0 and legend.x1 <= fig.bbox.x1 and legend.y1 <= fig.bbox.y1 and (narrow or legend.y0 >= 0)
+    for t in r.ax.texts:  # N, E, S, W...: inside the figure and clear of the legend
+        x, y, _z = proj3d.proj_transform(*t.get_position_3d(), r.ax.get_proj())
+        x, y = r.ax.transData.transform((x, y))
+        assert 8 <= x <= fig.bbox.x1 - 8 and y <= fig.bbox.y1 - 8 and not legend.contains(x, y)
+    project.view.legend = False
+    assert not bridge._figure("3d", narrow, 100)[0].legends
+
+
+@pytest.mark.parametrize("narrow", [False, True])
+def test_turning_the_3d_view(project, narrow):
+    size = json.loads(bridge.drag_start(narrow, 400, "3d"))
+    (elev, azim), side = bridge.camera["angles"], 1.0 if narrow else 7.0 / 10.5
+    pixels = bridge.drag_to("move", True, 0.3, 0.3, 0.3 + side / 6, 0.3 + side / 9)
+    assert len(pixels) == 4 * size["width"] * size["height"]
+    assert np.allclose(bridge.camera["angles"], (elev + 20, azim - 30))
+    bridge.drag_to("move", False, 0.3, 0.3, 0.3, 0.3 - side / 2)  # from below: stacked again
+    assert bridge.camera["angles"][0] == pytest.approx(elev - 90) and bridge.drag["r"].camera[0] < 0
+    bridge.drag_to("twist", True, 0.1, 0.0, 0.2, 0.0)
+    assert bridge.camera["zoom"] == pytest.approx(2.0) and bridge.drag["r"].zoom == pytest.approx(2.0)
+    assert json.loads(bridge.drag_end())["undo"] == "add dataset"  # the camera is not an edit
+    bridge.zoom_camera(1e9)
+    assert bridge.camera["zoom"] == 5.0
+    bridge.set_camera("top")
+    assert bridge._figure("3d", narrow, 100)[1].ax.elev == 90 and bridge.camera["zoom"] == 1.0
+
+
+def test_3d_options(project):
+    options = {o["name"]: o for o in json.loads(bridge.get_style(0, 0))["options"]}
+    assert options["hemisphere"]["choices"][2] == "Whole sphere"
+    state = json.loads(bridge.set_style(0, 0, "hemisphere", 2))
+    assert project.view3d.hemisphere == "both" and state["undo"] == "view settings"
+    bridge.undo()
+    assert project.view3d.hemisphere == "lower"
+
+
 def test_hidden_inversions_are_not_offered(project):
     assert json.loads(bridge.set_item(project.items[0].uid, True))["inversions"] == []
 
 
-@pytest.mark.parametrize("plot", ["stereonet", "rose", "fabric"])
+@pytest.mark.parametrize("plot", ["stereonet", "rose", "fabric", "3d"])
 def test_files(project, plot):
     assert b"<svg" in bridge.draw(plot, "svg")
     assert bridge.draw(plot, "pdf").startswith(b"%PDF")

@@ -55,9 +55,10 @@
       <button data-plot="stereonet" aria-pressed="true" data-t="net"></button>
       <button data-plot="rose" aria-pressed="false" data-t="rose"></button>
       <button data-plot="fabric" aria-pressed="false" data-t="fabric"></button>
+      <button data-plot="3d" aria-pressed="false" data-t="sphere"></button>
       <button data-plot="paleostress" aria-pressed="false" data-t="paleostress"></button>
       <button data-plot="report" aria-pressed="false" data-t="report"></button>
-      <span class="tools"><button id="select" type="button" aria-pressed="false" data-t="select"></button><button id="rotate" type="button" aria-pressed="false" data-t="rotate"></button><button id="unrotate" type="button" data-t="unrotate" hidden></button><select id="inversion" hidden></select></span>
+      <span class="tools"><button id="select" type="button" aria-pressed="false" data-t="select"></button><button id="rotate" type="button" aria-pressed="false" data-t="rotate"></button><button id="unrotate" type="button" disabled>⟲</button><select id="camera" hidden><option value="" data-t="camera"></option><option value="oblique" data-t="oblique"></option><option value="top" data-t="top"></option><option value="south" data-t="south"></option><option value="east" data-t="east"></option></select><button id="options3d" type="button" data-t="options3d" hidden></button><select id="inversion" hidden></select></span>
       <span class="gap"></span>
       <button data-save="svg">SVG</button><button data-save="pdf">PDF</button><button data-save="png">PNG</button><button data-save="html" hidden>HTML</button>
     </nav>

@@ -36,6 +36,7 @@ and open <http://127.0.0.1:8765> (opening `index.html` from the disk does not wo
   right-dihedra diagnostics.
 * Selection on the net, by lasso, cone or click, as in the desktop program; the selected
   measurements can become a new dataset.
+* 3-D view, with its options and cameras; drag to turn, wheel or two fingers to zoom.
 * Undo and redo (also Ctrl+Z, Ctrl+Shift+Z and Ctrl+Y), with the states of the desktop
   program (`openstereo/history.py`).
 * Statistics report; SVG, PDF, PNG (300 dpi) and HTML files; English and Portuguese
@@ -45,7 +46,7 @@ and open <http://127.0.0.1:8765> (opening `index.html` from the disk does not wo
 * Paleostress bootstrap up to 1000 replicates, or 50 with Mostafa (2005), which is slow in
   the browser (`MAX_BOOT` in `bridge.py`).
 
-Not yet: 3-D view, plugins.
+Not yet: plugins.
 
 ## Publish
 

@@ -2,8 +2,8 @@
 // put in the page as text (textContent), and figures are shown through <img>,
 // where an SVG cannot run scripts.
 const TEXT = {
-  en: { data: "Data", open: "Open data…", paste: "Paste data…", drop: "Text or Excel (.xlsx). You can also drop a table or a project here.", view: "Projection", projection: "Projection", area: "Equal-area (Schmidt)", angle: "Equal-angle (Wulff)", hemisphere: "Hemisphere", lower: "Lower", upper: "Upper", font: "Font size (pt)", circle: "Circle width (pt)", grid: "Net grid", legend: "Legend", source: "OpenStereo on GitHub: full program and source code", home: "Back to the SPAMLab-USP home page", select: "Select", selectfrom: "Select from", selecttool: "Tool", selectmode: "Effect", lasso: "Lasso", cone: "Cone", replaces: "New selection", adds: "Add (Shift)", removes: "Remove (Ctrl)", selected: "{n} of {total} selected", noselectable: "No visible dataset to select from", subset: "New dataset", inverse: "Invert", none: "Clear", angle: "Cone half-angle {a}°", howselect: "Draw around the points, or click one. Planes and faults are selected by their poles.", howcone: "Drag from the centre of the cone to its edge, or click a point. Planes and faults are selected by their poles.", undo: "Undo", redo: "Redo", paleostress: "Paleostress", inversion: "Dataset / layer", noinversion: "In a fault dataset, tick \"Paleostress\" or \"Right dihedra\" to see its diagrams here.", privacy: "Your data stays on this computer: everything is computed in the browser and nothing is sent to a server.", net: "Stereonet", rose: "Rose diagram", fabric: "Fabric", empty: "Open a table, paste some measurements or choose an example.", cancel: "Cancel", next: "Next", import: "Import", name: "Name", type: "Data type", sample: "Example data…", export: "Export", remove: "Remove", fold: "Collapse all", unfold: "Expand all", layers: "Layers of {n}", close: "Close", project: "Project (.osproj)", openproject: "Open…", save: "Save…", savenow: "Save", saveproject: "Save the project", filename: "File name", savehint: "The file goes to the browser's downloads folder. To choose the folder each time, turn on \"Always ask you where to save files\" in the browser's settings.", report: "Statistics", unrotate: "Undo rotation", rotate: "Rotate", howto: "Drag to rotate. Shift+drag, or two fingers, spins about the centre.", savedas: "Saved: {n}", replace: "Opening a project replaces the current data. Continue?", notshown: "Kept in the project but not shown here: {n}", rows: "{n} rows", pasted: "pasted data", left: "Left out: {n} faults whose slickenline is too far from the plane", python: "Starting Python…", packages: "Loading numpy and matplotlib…", openstereo: "Loading OpenStereo…", working: "Drawing…", slow: "Still computing… a bootstrap can take a minute or so", ready: "Ready", failed: "Could not start: {e}" },
-  pt_BR: { data: "Dados", open: "Abrir dados…", paste: "Colar dados…", drop: "Texto ou Excel (.xlsx). Também dá para arrastar uma tabela ou um projeto até aqui.", view: "Projeção", projection: "Projeção", area: "Igual-área (Schmidt)", angle: "Igual-ângulo (Wulff)", hemisphere: "Hemisfério", lower: "Inferior", upper: "Superior", font: "Tamanho da fonte (pt)", circle: "Espessura do círculo (pt)", grid: "Grade da rede", legend: "Legenda", source: "OpenStereo no GitHub: programa completo e código-fonte", home: "Voltar à página inicial do SPAMLab-USP", select: "Selecionar", selectfrom: "Selecionar em", selecttool: "Ferramenta", selectmode: "Efeito", lasso: "Laço", cone: "Cone", replaces: "Nova seleção", adds: "Somar (Shift)", removes: "Retirar (Ctrl)", selected: "{n} de {total} selecionadas", noselectable: "Nenhum conjunto de dados visível para selecionar", subset: "Novo conjunto", inverse: "Inverter", none: "Limpar", angle: "Semiângulo do cone {a}°", howselect: "Desenhe em volta dos pontos ou clique em um. Planos e falhas são selecionados pelos polos.", howcone: "Arraste do centro do cone até a borda ou clique em um ponto. Planos e falhas são selecionados pelos polos.", undo: "Desfazer", redo: "Refazer", paleostress: "Paleotensão", inversion: "Dados / camada", noinversion: "Num conjunto de falhas, marque \"Paleotensão\" ou \"Diedros retos\" para ver os diagramas aqui.", privacy: "Seus dados ficam neste computador: tudo é calculado no navegador e nada é enviado a um servidor.", net: "Estereograma", rose: "Roseta", fabric: "Fábrica", empty: "Abra uma tabela, cole algumas medidas ou escolha um exemplo.", cancel: "Cancelar", next: "Avançar", import: "Importar", name: "Nome", type: "Tipo de dado", sample: "Dados de exemplo…", export: "Exportar", remove: "Remover", fold: "Recolher tudo", unfold: "Expandir tudo", layers: "Camadas de {n}", close: "Fechar", project: "Projeto (.osproj)", openproject: "Abrir…", save: "Salvar…", savenow: "Salvar", saveproject: "Salvar o projeto", filename: "Nome do arquivo", savehint: "O arquivo vai para a pasta de downloads do navegador. Para escolher a pasta a cada vez, ligue \"Sempre perguntar onde salvar arquivos\" nas configurações do navegador.", report: "Estatística", unrotate: "Desfazer rotação", rotate: "Girar", howto: "Arraste para girar. Shift+arrastar, ou dois dedos, gira em torno do centro.", savedas: "Salvo: {n}", replace: "Abrir um projeto substitui os dados atuais. Continuar?", notshown: "Guardado no projeto, mas não mostrado aqui: {n}", rows: "{n} linhas", pasted: "dados colados", left: "Ficaram de fora {n} falhas com a estria longe demais do plano", python: "Iniciando o Python…", packages: "Carregando numpy e matplotlib…", openstereo: "Carregando o OpenStereo…", working: "Desenhando…", slow: "Ainda calculando… um bootstrap pode levar cerca de um minuto", ready: "Pronto", failed: "Não foi possível iniciar: {e}" },
+  en: { data: "Data", open: "Open data…", paste: "Paste data…", drop: "Text or Excel (.xlsx). You can also drop a table or a project here.", view: "Projection", projection: "Projection", area: "Equal-area (Schmidt)", angle: "Equal-angle (Wulff)", hemisphere: "Hemisphere", lower: "Lower", upper: "Upper", font: "Font size (pt)", circle: "Circle width (pt)", grid: "Net grid", legend: "Legend", source: "OpenStereo on GitHub: full program and source code", home: "Back to the SPAMLab-USP home page", select: "Select", selectfrom: "Select from", selecttool: "Tool", selectmode: "Effect", lasso: "Lasso", cone: "Cone", replaces: "New selection", adds: "Add (Shift)", removes: "Remove (Ctrl)", selected: "{n} of {total} selected", noselectable: "No visible dataset to select from", subset: "New dataset", inverse: "Invert", none: "Clear", angle: "Cone half-angle {a}°", howselect: "Draw around the points, or click one. Planes and faults are selected by their poles.", howcone: "Drag from the centre of the cone to its edge, or click a point. Planes and faults are selected by their poles.", undo: "Undo", redo: "Redo", paleostress: "Paleostress", inversion: "Dataset / layer", noinversion: "In a fault dataset, tick \"Paleostress\" or \"Right dihedra\" to see its diagrams here.", privacy: "Your data stays on this computer: everything is computed in the browser and nothing is sent to a server.", net: "Stereonet", rose: "Rose diagram", fabric: "Fabric", sphere: "3-D", camera: "Camera…", oblique: "Oblique", top: "From above", south: "From the south", east: "From the east", options3d: "3-D options", how3d: "Drag to turn the sphere. Mouse wheel, or two fingers, to zoom.", empty: "Open a table, paste some measurements or choose an example.", cancel: "Cancel", next: "Next", import: "Import", name: "Name", type: "Data type", sample: "Example data…", export: "Export", remove: "Remove", fold: "Collapse all", unfold: "Expand all", layers: "Layers of {n}", close: "Close", project: "Project (.osproj)", openproject: "Open…", save: "Save…", savenow: "Save", saveproject: "Save the project", filename: "File name", savehint: "The file goes to the browser's downloads folder. To choose the folder each time, turn on \"Always ask you where to save files\" in the browser's settings.", report: "Statistics", unrotate: "Undo rotation", rotate: "Rotate", howto: "Drag to rotate. Shift+drag, or two fingers, spins about the centre.", savedas: "Saved: {n}", replace: "Opening a project replaces the current data. Continue?", notshown: "Kept in the project but not shown here: {n}", rows: "{n} rows", pasted: "pasted data", left: "Left out: {n} faults whose slickenline is too far from the plane", python: "Starting Python…", packages: "Loading numpy and matplotlib…", openstereo: "Loading OpenStereo…", working: "Drawing…", slow: "Still computing… a bootstrap can take a minute or so", ready: "Ready", failed: "Could not start: {e}" },
+  pt_BR: { data: "Dados", open: "Abrir dados…", paste: "Colar dados…", drop: "Texto ou Excel (.xlsx). Também dá para arrastar uma tabela ou um projeto até aqui.", view: "Projeção", projection: "Projeção", area: "Igual-área (Schmidt)", angle: "Igual-ângulo (Wulff)", hemisphere: "Hemisfério", lower: "Inferior", upper: "Superior", font: "Tamanho da fonte (pt)", circle: "Espessura do círculo (pt)", grid: "Grade da rede", legend: "Legenda", source: "OpenStereo no GitHub: programa completo e código-fonte", home: "Voltar à página inicial do SPAMLab-USP", select: "Selecionar", selectfrom: "Selecionar em", selecttool: "Ferramenta", selectmode: "Efeito", lasso: "Laço", cone: "Cone", replaces: "Nova seleção", adds: "Somar (Shift)", removes: "Retirar (Ctrl)", selected: "{n} de {total} selecionadas", noselectable: "Nenhum conjunto de dados visível para selecionar", subset: "Novo conjunto", inverse: "Inverter", none: "Limpar", angle: "Semiângulo do cone {a}°", howselect: "Desenhe em volta dos pontos ou clique em um. Planos e falhas são selecionados pelos polos.", howcone: "Arraste do centro do cone até a borda ou clique em um ponto. Planos e falhas são selecionados pelos polos.", undo: "Desfazer", redo: "Refazer", paleostress: "Paleotensão", inversion: "Dados / camada", noinversion: "Num conjunto de falhas, marque \"Paleotensão\" ou \"Diedros retos\" para ver os diagramas aqui.", privacy: "Seus dados ficam neste computador: tudo é calculado no navegador e nada é enviado a um servidor.", net: "Estereograma", rose: "Roseta", fabric: "Fábrica", sphere: "3-D", camera: "Câmera…", oblique: "Oblíqua", top: "De cima", south: "Do sul", east: "Do leste", options3d: "Opções 3-D", how3d: "Arraste para girar a esfera. Roda do mouse, ou dois dedos, para aproximar.", empty: "Abra uma tabela, cole algumas medidas ou escolha um exemplo.", cancel: "Cancelar", next: "Avançar", import: "Importar", name: "Nome", type: "Tipo de dado", sample: "Dados de exemplo…", export: "Exportar", remove: "Remover", fold: "Recolher tudo", unfold: "Expandir tudo", layers: "Camadas de {n}", close: "Fechar", project: "Projeto (.osproj)", openproject: "Abrir…", save: "Salvar…", savenow: "Salvar", saveproject: "Salvar o projeto", filename: "Nome do arquivo", savehint: "O arquivo vai para a pasta de downloads do navegador. Para escolher a pasta a cada vez, ligue \"Sempre perguntar onde salvar arquivos\" nas configurações do navegador.", report: "Estatística", unrotate: "Desfazer rotação", rotate: "Girar", howto: "Arraste para girar. Shift+arrastar, ou dois dedos, gira em torno do centro.", savedas: "Salvo: {n}", replace: "Abrir um projeto substitui os dados atuais. Continuar?", notshown: "Guardado no projeto, mas não mostrado aqui: {n}", rows: "{n} linhas", pasted: "dados colados", left: "Ficaram de fora {n} falhas com a estria longe demais do plano", python: "Iniciando o Python…", packages: "Carregando numpy e matplotlib…", openstereo: "Carregando o OpenStereo…", working: "Desenhando…", slow: "Ainda calculando… um bootstrap pode levar cerca de um minuto", ready: "Pronto", failed: "Não foi possível iniciar: {e}" },
 };
 const SAMPLES = ["tocher.txt", "qplot_rhr.txt", "angelier_1979.txt", "lineaments_length.txt", "small.txt"];
 const $ = (id) => document.getElementById(id);
@@ -40,6 +40,7 @@ let state = { items: [], view: {} }, plot = "stereonet", url = null, drawing = f
 // replaced under the user.
 const folded = new Set(); // uids of the collapsed datasets
 let unsaved = false; // changed since the last save, for the warning on leaving the page
+const VIEW3D = 0; // in the place of a dataset's uid: the options of the 3-D view
 let styled = null, treeKey = ""; // the layer whose style is shown, {uid, index}
 let chosen = null; // the inversion of the Paleostress tab, {uid, index}
 const isChosen = (x) => chosen && x.uid === chosen.uid && x.index === chosen.index;
@@ -47,7 +48,7 @@ const isStyled = (it, l) => styled && styled.uid === it.uid && styled.index === 
 
 function show(next) {
   state = next;
-  if (styled && !state.items.some((it) => it.uid === styled.uid)) closeStyle();
+  if (styled && styled.uid !== VIEW3D && !state.items.some((it) => it.uid === styled.uid)) closeStyle();
   const key = JSON.stringify(state.items.map((it) => [it.uid, it.name, it.layers.map((l) => l.label)]));
   if (key !== treeKey) { treeKey = key; $("items").replaceChildren(...state.items.map(branch)); }
   const ticks = state.items.flatMap((it) => [it.visible, ...it.layers.map((l) => l.visible)]);
@@ -57,7 +58,7 @@ function show(next) {
   foldButton();
   inversions();
   selectBar();
-  $("unrotate").hidden = !state.rotated || plot !== "stereonet";
+  $("unrotate").disabled = !state.rotated;
   $("save-project").disabled = !state.items.length;
   for (const k of ["undo", "redo"]) { $(k).disabled = !state[k]; $(k).ariaLabel = $(k).title = state[k] ? `${t(k)}: ${state[k]}` : t(k); }
   for (const c of all("[data-view]")) { const v = state.view[c.dataset.view]; c.type === "checkbox" ? (c.checked = v) : (c.value = v); }
@@ -111,7 +112,7 @@ async function openStyle(uid, index) {
     const inversion = state.inversions.find((x) => x.uid === uid && x.index === index);
     const other = inversion && !isChosen(inversion);
     if (inversion) chosen = inversion;
-    $("style-title").textContent = `${form.label} — ${form.item}`;
+    $("style-title").textContent = [form.label, form.item].filter(Boolean).join(" — ");
     $("style-form").replaceChildren(...form.options.map((o) => control(uid, index, o)));
     $("style").hidden = false;
     $("style").scrollTop = 0;
@@ -191,9 +192,10 @@ async function redraw() {
         status(t("ready"));
         continue;
       }
-      const svg = await python("draw", plot, "svg", true, narrow.matches, ...inversion());
+      const kind = plot === "3d" ? "png" : "svg"; // (as an SVG, a density on the sphere is slow to show)
+      const image = await python("draw", plot, kind, true, narrow.matches, ...inversion());
       const old = url;
-      $("figure").src = url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+      $("figure").src = url = URL.createObjectURL(new Blob([image], { type: kind === "png" ? "image/png" : "image/svg+xml" }));
       await $("figure").decode().catch(() => {}); // (an image replaced meanwhile)
       if (old) URL.revokeObjectURL(old);
       status(`${t("ready")} (${((performance.now() - t0) / 1000).toFixed(1)} s)`);
@@ -206,11 +208,13 @@ async function redraw() {
 // laid over the figure; on release the figure itself is drawn again.
 const figure = $("figure"), moving = $("moving"), fingers = new Map();
 let turning = null; // {ready, kind, first, from, to, done}
-const turns = () => $("rotate").ariaPressed === "true" && plot === "stereonet";
+const turns = () => plot === "3d" || ($("rotate").ariaPressed === "true" && plot === "stereonet");
 function tools() {
   $("rotate").hidden = plot !== "stereonet";
   inversions();
-  $("unrotate").hidden = !state.rotated || plot !== "stereonet";
+  $("unrotate").hidden = plot !== "stereonet";
+  for (const k of ["camera", "options3d"]) $(k).hidden = plot !== "3d";
+  if (styled?.uid === VIEW3D && plot !== "3d") closeStyle();
   figure.classList.toggle("turns", turns());
   $("select").hidden = plot !== "stereonet";
   figure.classList.toggle("picks", picks());
@@ -221,6 +225,16 @@ function press(name) { // Select and Rotate: one at a time, or none
   tools();
   status(turns() ? t("howto") : picks() ? howSelect() : t("ready"));
 }
+$("options3d").onclick = () => (styled?.uid === VIEW3D ? closeStyle() : openStyle(VIEW3D, 0));
+$("camera").onchange = () => { choose("set_camera", $("camera").value); $("camera").value = ""; };
+let zoom = 1;
+figure.addEventListener("wheel", (e) => {
+  if (plot !== "3d" || e.ctrlKey) return; // (Ctrl+wheel zooms the page)
+  e.preventDefault();
+  const waiting = zoom !== 1;
+  zoom *= e.deltaY < 0 ? 1.1 : 1 / 1.1;
+  if (!waiting) setTimeout(() => { const factor = zoom; zoom = 1; if (!turning) choose("zoom_camera", factor); }, 80);
+}, { passive: false });
 $("rotate").onclick = () => press("rotate");
 $("select").onclick = () => press("select");
 function shown() { // where the figure is inside its element (object-fit: contain)
@@ -273,7 +287,7 @@ async function turn(now) {
       }
       if (!size) {
         const scale = Math.min(devicePixelRatio, 900 / now.place.width);
-        size = await python("drag_start", narrow.matches, Math.round(now.place.width * scale));
+        size = await python("drag_start", narrow.matches, Math.round(now.place.width * scale), plot);
         Object.assign(moving, size);
         Object.assign(moving.style, { left: `${now.place.left}px`, top: `${now.place.top}px`, width: `${now.place.width}px` });
       }
@@ -284,7 +298,7 @@ async function turn(now) {
       moving.hidden = false;
       turned = true;
     }
-    if (size) { show(await python("drag_end")); unsaved = true; }
+    if (size) { show(await python("drag_end")); if (plot !== "3d") unsaved = true; } // (the camera is not in the project)
     if (turned) await redraw();
   } catch (e) { status(e.message, true); } finally { turning = null; fingers.clear(); moving.hidden = true; }
 }
@@ -462,6 +476,7 @@ $("save-project").onclick = async () => {
 };
 $("open-project").onclick = () => $("project-file").click();
 $("project-file").onchange = async () => { const f = $("project-file").files[0]; if (f) await openProject(f); $("project-file").value = ""; };
+$("unrotate").ariaLabel = $("unrotate").title = t("unrotate");
 $("unrotate").onclick = () => edit("reset_rotation");
 addEventListener("beforeunload", (e) => { if (unsaved && state.items.length) e.preventDefault(); });
 function download(data, type, name) {
@@ -491,7 +506,7 @@ for (const c of all("[data-view]")) c.onchange = () => {
   if (c.type === "number" && !inRange(c)) { c.value = state.view[c.dataset.view]; return; }
   edit("set_view", c.dataset.view, c.type === "checkbox" ? c.checked : c.type === "number" ? Number(c.value) : c.value);
 };
-for (const b of all("[data-plot]")) b.onclick = () => { plot = b.dataset.plot; for (const x of all("[data-plot]")) x.ariaPressed = String(x === b); tools(); redraw(); };
+for (const b of all("[data-plot]")) b.onclick = () => { plot = b.dataset.plot; for (const x of all("[data-plot]")) x.ariaPressed = String(x === b); tools(); redraw().then(() => { if (plot === "3d" && state.items.length) status(t("how3d")); }); };
 const figureNames = {}; // the last name given to each plot
 for (const b of all("[data-save]")) b.onclick = async () => {
   const kind = b.dataset.save, type = { svg: "image/svg+xml", pdf: "application/pdf", png: "image/png", html: "text/html" }[kind];

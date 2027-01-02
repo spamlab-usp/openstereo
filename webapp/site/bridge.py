@@ -30,11 +30,12 @@ from openstereo.plotting.fabric import FabricRenderer  # noqa: E402
 from openstereo.plotting.paleostress_plot import PaleostressRenderer, paleostress_targets  # noqa: E402
 from openstereo.plotting.rose import RoseRenderer  # noqa: E402
 from openstereo.plotting.stereonet import StereonetRenderer, view_from_settings  # noqa: E402
+from openstereo.plotting.view3d import Sphere3DRenderer  # noqa: E402
 from openstereo.project import Project, ViewSettings  # noqa: E402
 from openstereo.report import project_report  # noqa: E402
 
 PLOTS = {"stereonet": StereonetRenderer, "rose": RoseRenderer, "fabric": FabricRenderer,
-         "paleostress": PaleostressRenderer}
+         "paleostress": PaleostressRenderer, "3d": Sphere3DRenderer}
 # Every figure has the same size, and the net the same place in it, whatever the
 # legend says: the legend is wrapped, and then shrunk, to fit the column beside it.
 SIZE = (10.5, 7.0)  # inches
@@ -52,6 +53,10 @@ NARROW_FABRIC = ((0.3, 3.45, 3.8, 2.9), (0.75, 0.5, 2.5, 2.5))
 NARROW_PALEO_SIZE = (4.4, 6.9)
 NARROW_PALEO = (1.9, 1.2, 1.2)  # heights: Mohr (or the counting deviation) and the plots below it
 NARROW_PALEO_PT = 9.5  # the largest at which the table of the right dihedra fits
+SPHERE = (0.0, 0.0, 7.0, 7.0)  # the 3-D view, with the legend beside it
+NARROW_SPHERE = (0.0, 2.2, 4.4, 4.4)
+ZOOM = (0.3, 5.0)  # the limits of Sphere3DRenderer.set_wheel_zoom
+CAMERAS = {"top": (90.0, -90.0), "oblique": (28.0, -60.0), "south": (0.0, -90.0), "east": (0.0, 0.0)}
 VIEW = ("projection", "hemisphere", "grid", "legend", "font_size", "primitive_width")
 PREVIEW_ROWS = 8
 # The desktop program computes the paleostress bootstrap in another process; here
@@ -60,10 +65,13 @@ PREVIEW_ROWS = 8
 MAX_BOOT = 1000
 MAX_BOOT_SLOW = {"mostafa": 50}
 SLOW = {"en": "slow in the browser", "pt_BR": "lento no navegador"}
+SCREEN_DPI = 200  # of the 3-D view, shown as pixels: a density on the sphere has thousands of pieces
+VIEW3D = {"en": "3-D view", "pt_BR": "Vista 3-D"}
 TOO_MANY = {"en": "more than {n} replicates with this method: use the desktop program",
             "pt_BR": "mais de {n} réplicas com este método: use o programa no computador"}
 
 project = Project()
+camera = {"angles": CAMERAS["oblique"], "zoom": 1.0}  # of the 3-D view: elevation and azimuth; not part of the project
 drag = {}  # the rotation in progress
 selection = {}  # {uid: rows}, of one dataset at a time
 pending = {}  # the table being imported: {"table": Table, "name": str}
@@ -206,10 +214,25 @@ def _options(layer):
             if f.metadata.get("widget")]
 
 
+class _View3D:
+    """The settings of the 3-D view, in the place of a layer: uid 0."""
+    kind, name = "view3d", ""
+
+    def __init__(self):
+        self.style, self.display_label = project.view3d, VIEW3D[i18n.current_language()]
+
+
+def _styled(uid, index):
+    """The dataset and layer whose style is asked for."""
+    if uid == 0:
+        return _View3D(), _View3D()
+    item = project.find(uid)
+    return item, item.layers[index]
+
+
 def get_style(uid, index):
     """The form of a layer's style. A choice is given as its place in the list."""
-    item = project.find(uid)
-    layer = item.layers[index]
+    item, layer = _styled(uid, index)
     out = []
     for f in _options(layer):
         m, value = f.metadata, getattr(layer.style, f.name)
@@ -228,7 +251,7 @@ def get_style(uid, index):
 
 
 def set_style(uid, index, name, value):
-    layer = project.find(uid).layers[index]
+    _item, layer = _styled(uid, index)
     m = {f.name: f.metadata for f in _options(layer)}[name]
     if "choices" in m:
         value = list(m["choices"])[int(value)]
@@ -332,9 +355,9 @@ def _wrap_artist(t, width, renderer):
         s, t.get_fontproperties(), False)[0]))
 
 
-def _fit_legend(fig, ax, x0, x1, top, bottom):
+def _fit_legend(fig, ax, x0, x1, top, bottom, legend=None):
     """Keep the legend inside a box given in pixels."""
-    legend = ax.get_legend()
+    legend = legend or ax.get_legend()
     if legend is None:
         return
     renderer = fig.canvas.get_renderer()
@@ -459,6 +482,24 @@ def _layout_paleostress(fig, r, narrow):
     r._fit(fig.axes[0], fig.axes[1:], texts, project.view.font_size)
 
 
+def _layout_3d(fig, r, narrow):
+    """The sphere in a square, the legend beside it (below it, if ``narrow``)."""
+    renderer, margin = fig.canvas.get_renderer(), LEGEND_MARGIN * fig.dpi
+    left, bottom, side, _side = NARROW_SPHERE if narrow else SPHERE
+    w, h = fig.get_size_inches()
+    box = r.ax.get_position(original=True)  # the renderer shifts a hemisphere a little, to centre it
+    r.ax.set_position([left / w, (bottom + box.y0 * side) / h, side / w, box.height * side / h])
+    for t in fig.texts:  # errors
+        _wrap_artist(t, fig.bbox.width - 2 * margin, renderer)
+    for legend in list(fig.legends):
+        if not project.view.legend:
+            legend.remove()
+        elif narrow:
+            _fit_legend(fig, r.ax, margin, fig.bbox.width - margin, bottom * fig.dpi, -np.inf, legend)
+        else:
+            _fit_legend(fig, r.ax, side * fig.dpi, fig.bbox.width - margin, fig.bbox.height - 2 * margin, margin, legend)
+
+
 def _inversion(uid, index):
     return next(((it, lyr) for it, lyr in paleostress_targets(project)
                  if it.uid == uid and lyr is it.layers[index]), None)
@@ -472,20 +513,30 @@ def _figure(plot, narrow, dpi, target=()):
     r = PLOTS[plot](fig)
     _selected()  # forgets a selection that is no longer seen
     args = {"paleostress": lambda: (project, _inversion(*target)),
-            "stereonet": lambda: (project, selection)}.get(plot, lambda: (project,))()
+            "stereonet": lambda: (project, selection), "3d": lambda: (project, selection)}.get(plot, lambda: (project,))()
+    if plot == "3d":
+        r.camera, r.zoom = (*camera["angles"], 0.0), camera["zoom"]
     r.draw(*args)
     if _compute_bootstraps(getattr(r, "pending_bootstrap", ())):
         r.draw(*args)
     if plot == "paleostress":
         _layout_paleostress(fig, r, narrow)
+    elif plot == "3d":
+        _layout_3d(fig, r, narrow)
     else:
         _layout(plot, fig, r, narrow)
     return fig, r
 
 
-def drag_start(narrow, width):
+def drag_start(narrow, width, plot="stereonet"):
     """Begin rotating the net: a figure ``width`` pixels wide, redrawn by the
-    fast method of the desktop program (plotting/blit.py)."""
+    fast method of the desktop program (plotting/blit.py); or the sphere, if
+    the ``plot`` is "3d"."""
+    if plot == "3d":
+        fig, r = _figure("3d", narrow, width / (NARROW_SIZE if narrow else SIZE)[0])
+        drag.update(fig=fig, r=r, narrow=narrow, start=None)
+        w, h = fig.canvas.get_width_height()
+        return json.dumps({"width": w, "height": h})
     fig, r = _figure("stereonet", narrow, width / (NARROW_SIZE if narrow else SIZE)[0])
     drag.update(fig=fig, ax=r.ax, blit=BlitDrag(r, fig.canvas), start=None)
     w, h = fig.canvas.get_width_height()
@@ -497,6 +548,8 @@ def drag_to(kind, first, x0, y0, x1, y1):
     counted from the upper left corner, in widths of the figure. "move" takes one point of the sphere to the other and
     "spin" turns about the view axis; "twist" does this by the change of
     direction of a line (two fingers). ``first``: a new movement begins."""
+    if "r" in drag:
+        return _drag_3d(kind, first, x0, y0, x1, y1)
     if first:
         drag["start"] = np.asarray(project.view.rotation, float)
     view, ax, width = view_from_settings(project.view), drag["ax"], drag["fig"].bbox.width
@@ -519,6 +572,38 @@ def drag_to(kind, first, x0, y0, x1, y1):
     project.view.rotation = (turn @ drag["start"]).tolist()
     drag["blit"].frame(project.view)
     return bytes(drag["fig"].canvas.buffer_rgba())
+
+
+def _drag_3d(kind, first, x0, y0, x1, y1):
+    """As matplotlib turns its 3-D axes: 180 degrees for the side of the view.
+    With two fingers ("twist": the line between them), zoom."""
+    if first:
+        drag["start"] = dict(camera)
+    (elev, azim), zoom = drag["start"]["angles"], drag["start"]["zoom"]
+    (w, _h), side = (NARROW_SIZE, NARROW_SPHERE[2]) if drag["narrow"] else (SIZE, SPHERE[2])
+    if kind == "twist":
+        camera["zoom"] = float(np.clip(zoom * np.hypot(x1, y1) / max(np.hypot(x0, y0), 1e-6), *ZOOM))
+    else:
+        turn = 180.0 * w / side
+        camera["angles"] = (float(np.clip(elev + (y1 - y0) * turn, -90.0, 90.0)),
+                            (azim - (x1 - x0) * turn + 180.0) % 360.0 - 180.0)
+    fig, r = drag["fig"], drag["r"]
+    if (camera["angles"][0] >= 0) != (r.camera[0] >= 0):  # the other side of the plane: stacked again
+        drag["fig"], drag["r"] = fig, r = _figure("3d", drag["narrow"], fig.dpi)
+    r.set_wheel_zoom(camera["zoom"])
+    r.ax.view_init(*camera["angles"])
+    fig.canvas.draw()
+    return bytes(fig.canvas.buffer_rgba())
+
+
+def set_camera(name):
+    camera.update(angles=CAMERAS[name], zoom=1.0)
+    return json.dumps(_state())
+
+
+def zoom_camera(factor):
+    camera["zoom"] = float(np.clip(camera["zoom"] * factor, *ZOOM))
+    return json.dumps(_state())
 
 
 def _on_net(x, y, narrow):
@@ -610,6 +695,9 @@ def draw(plot, fmt, screen=False, narrow=False, *target):
     if narrow and plot == "paleostress":
         low = min(t.get_window_extent(fig.canvas.get_renderer()).y0 for t in fig.texts) / fig.dpi - LEGEND_MARGIN
         box = Bbox([[0.0, low if fig.axes else 0.0], list(NARROW_PALEO_SIZE)])
+    elif narrow and plot == "3d":
+        low = min([x.get_window_extent(fig.canvas.get_renderer()).y0 for x in fig.legends], default=np.inf)
+        box = Bbox([[0.0, min(NARROW_SPHERE[1] - 0.2, low / fig.dpi - LEGEND_MARGIN)], list(NARROW_SIZE)])
     elif narrow and plot != "fabric" and r.ax.get_legend() is not None:  # longer, if the legend needs it
         low = r.ax.get_legend().get_window_extent(fig.canvas.get_renderer()).y0 / fig.dpi - LEGEND_MARGIN
         box = Bbox([[0.0, min(0.0, low)], list(NARROW_SIZE)])
@@ -617,5 +705,5 @@ def draw(plot, fmt, screen=False, narrow=False, *target):
     # in files text stays text (Inkscape); on the screen it is drawn as shapes,
     # since the browser may not have the font the texts were measured with
     with matplotlib.rc_context({"svg.fonttype": "path" if screen else "none"}):
-        fig.savefig(out, format=fmt, dpi=300 if fmt == "png" else 72, bbox_inches=box)
+        fig.savefig(out, format=fmt, dpi=(SCREEN_DPI if screen else 300) if fmt == "png" else 72, bbox_inches=box)
     return out.getvalue()

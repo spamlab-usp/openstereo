@@ -28,7 +28,7 @@ summary { cursor: pointer; padding: 4px 0; color: var(--soft); } summary h2 { di
 #items .row button:hover { background: var(--bg); } #items .row button[aria-pressed=true] { background: #dce8f2; border-color: var(--accent); color: inherit; }
 #items .head { display: flex; align-items: center; gap: 8px; } #items .head b { flex: 1; overflow-wrap: anywhere; } #items .layers { padding-left: 26px; }
 #stage { flex: 1; display: flex; flex-direction: column; margin: 0; min-width: 0; }
-nav { display: flex; gap: 6px; padding: 10px 16px; } nav .gap { flex: 1; }
+nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px; } nav .gap { flex: 1; }
 #work { flex: 1; min-height: 0; display: flex; gap: 12px; margin: 0 16px 16px; }
 #style { width: 290px; margin: 0; overflow: auto; background: var(--panel); border: 1px solid var(--line); padding: 12px; }
 #style label > span { flex: 1; } #style select { width: 130px; flex: none; } #style input[type=number], #style input[type=text] { width: 90px; flex: none; } #style input[type=text] { width: 130px; } #style input[type=color] { width: 48px; height: 28px; padding: 2px; flex: none; }
@@ -43,5 +43,5 @@ dialog { border: 1px solid var(--line); border-radius: 8px; width: min(560px, 94
 dialog label input, dialog label select { flex: 0 1 340px; max-width: none; min-width: 0; } textarea { width: 100%; font-family: ui-monospace, monospace; }
 menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; margin: 16px 0 0; }
 .scroll { overflow: auto; margin-top: 10px; } table { border-collapse: collapse; font-variant-numeric: tabular-nums; } th, td { border: 1px solid var(--line); padding: 3px 10px; text-align: right; }
-@media (max-width: 760px) { body { height: auto; } main { flex-direction: column; } aside { width: auto; border-right: 0; } #work { flex-direction: column; } #style { width: auto; order: 2; } #paper { min-height: 90vw; } #figure { height: auto; padding: 4px; } #report { height: 80vh; } nav { flex-wrap: wrap; } .tools { margin-left: 0; } nav .gap { flex-basis: 100%; } header { flex-wrap: wrap; gap: 6px 12px; } #status { order: 3; flex: 1 1 50%; } #language { order: 4; } header .pair { margin-left: auto; } }
+@media (max-width: 760px) { body { height: auto; } main { flex-direction: column; } aside { width: auto; border-right: 0; } #work { flex-direction: column; } #style { width: auto; order: 2; } #paper { min-height: 90vw; } #figure { height: auto; padding: 4px; } #report { height: 80vh; } .tools { margin-left: 0; } nav .gap { flex-basis: 100%; } header { flex-wrap: wrap; gap: 6px 12px; } #status { order: 3; flex: 1 1 50%; } #language { order: 4; } header .pair { margin-left: auto; } }
 #language, #undo, #redo { color: var(--ink); } #undo, #redo { font-size: 17px; line-height: 1.2; }
