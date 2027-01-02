@@ -156,7 +156,7 @@ def _select(item, rows):
 def _state():
     found = _selected()
     return {
-        "selectable": [{"uid": it.uid, "name": it.name} for it in _selectable()],
+        "selectable": [{"uid": it.uid, "name": it.name, "total": len(it.data)} for it in _selectable()],
         "selection": found and {"uid": found[0].uid, "n": len(found[1]), "total": len(found[0].data)},
         **history.texts(),
         "items": [{"uid": it.uid, "name": it.name, "n": len(it.data), "visible": it.visible,

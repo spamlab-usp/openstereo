@@ -35,7 +35,7 @@ nav { display: flex; gap: 6px; padding: 10px 16px; } nav .gap { flex: 1; }
 #paper { flex: 1; min-width: 0; min-height: 0; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; }
 #figure { width: 100%; height: 100%; min-height: 0; object-fit: contain; padding: 12px; } #paper.busy #figure { opacity: .45; } #empty { color: var(--soft); max-width: 40ch; text-align: center; }
 #paper { position: relative; } #moving { position: absolute; pointer-events: none; } .tools { display: flex; gap: 6px; margin-left: 12px; }
-#selecting { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 16px 10px; } #select-from { max-width: 220px; } #selected { margin: 0 6px; }
+#selecting { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 16px 10px; } #select-from { max-width: 220px; } #selected { margin: 0 6px; min-width: 23ch; }
 #figure.picks { cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 #figure.turns { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } #figure.turns:active { cursor: grabbing; }
 [hidden] { display: none !important; }

@@ -293,6 +293,7 @@ async function turn(now) {
 // The path is drawn here while the pointer is down; Python finds what is inside.
 const picks = () => $("select").ariaPressed === "true" && plot === "stereonet";
 const howSelect = () => t($("select-tool").value === "cone" ? "howcone" : "howselect");
+$("select-from").onchange = () => (state.selection ? choose("select_none") : selectBar()); // one dataset at a time
 $("select-tool").onchange = () => status(howSelect());
 function selectBar() {
   $("selecting").hidden = !picks();
@@ -301,8 +302,8 @@ function selectBar() {
   list.replaceChildren(...from.map((x) => el("option", { value: x.uid, textContent: x.name })));
   if (from.length) list.value = (from.find((x) => x.uid === keep) ?? from[0]).uid;
   list.hidden = $("select-tool").hidden = $("select-mode").hidden = !from.length;
-  $("selected").textContent = !from.length ? t("noselectable") : now ? t("selected", now) : "";
-  for (const k of ["select-new", "select-inverse", "select-none"]) $(k).hidden = !now;
+  $("selected").textContent = !from.length ? t("noselectable") : t("selected", now ?? { n: 0, total: from.find((x) => x.uid === Number(list.value)).total });
+  for (const k of ["select-new", "select-inverse", "select-none"]) $(k).disabled = !now; // (not hidden: the bar, and so the plot, keeps its size)
 }
 async function choose(name, ...args) { // (the selection is not part of the project: nothing to save)
   try { show(await python(name, ...args)); } catch (e) { return status(e.message, true); }
