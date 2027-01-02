@@ -34,8 +34,9 @@ async function start(language) {
 }
 
 function call(name, args) {
-  if (name === "open_table" || name === "open_project") {
-    const path = name === "open_project" ? "/tmp/project.osproj" : "/tmp/input";
+  if (["open_table", "open_project", "open_os2", "os2_file"].includes(name)) {
+    // (an OpenStereo 2 project keeps its name, which its report mentions)
+    const path = name === "open_project" ? "/tmp/project.osproj" : name === "open_os2" ? `/tmp/${args.pop().replaceAll("/", "_")}` : "/tmp/input";
     py.FS.writeFile(path, new Uint8Array(args[0]));
     try { return JSON.parse(bridge[name](path, ...args.slice(1))); } finally { py.FS.unlink(path); }
   }

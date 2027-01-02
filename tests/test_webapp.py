@@ -15,6 +15,7 @@ from openstereo.core.projection import rotation_matrix  # noqa: E402
 from openstereo.plotting.stereonet import view_from_settings  # noqa: E402
 from openstereo.project import Project  # noqa: E402
 
+OS2 = Path(__file__).resolve().parent / "data" / "os2_import"
 DATA = Path(__file__).resolve().parents[1] / "src" / "openstereo" / "resources" / "sample_data"
 
 
@@ -22,6 +23,7 @@ DATA = Path(__file__).resolve().parents[1] / "src" / "openstereo" / "resources" 
 def project(monkeypatch):
     monkeypatch.setattr(bridge, "project", Project())
     monkeypatch.setattr(bridge, "selection", {})
+    bridge.load_plugins()
     monkeypatch.setattr(bridge, "camera", dict(bridge.camera))
     monkeypatch.setattr(bridge, "history", bridge.History())
     for name in ("angelier_1979", "tocher"):
@@ -257,6 +259,75 @@ def test_3d_options(project):
     assert project.view3d.hemisphere == "both" and state["undo"] == "view settings"
     bridge.undo()
     assert project.view3d.hemisphere == "lower"
+
+
+@pytest.mark.parametrize("narrow", [False, True])
+def test_kinematic_analysis(project, narrow):
+    planes = project.items[1]
+    n = len(planes.layers)
+    state = json.loads(bridge.add_slope(planes.uid))
+    layer = state["items"][1]["layers"][-1]
+    assert layer["kind"] == "slope" and layer["index"] == n
+    names = [o["name"] for o in json.loads(bridge.get_style(planes.uid, n))["options"]]
+    assert names[:4] == ["face_dipdir", "face_dip", "friction", "lateral_limit"]
+    bridge.set_style(planes.uid, n, "face_dip", 75)
+    fig, r = bridge._figure("stereonet", narrow, 100)
+    assert not r.errors
+    box = r.ax.get_legend().get_window_extent(fig.canvas.get_renderer())
+    assert box.x1 <= fig.bbox.x1 and (narrow or box.y0 >= 0)
+    assert "180.0/75.0" in json.loads(bridge.report())
+    assert len(json.loads(bridge.remove_slope(planes.uid, n))["items"][1]["layers"]) == n
+    bridge.undo()
+    assert project.items[1].layers[-1].style.face_dip == 75
+    with pytest.raises(ValueError):
+        bridge.add_slope(project.items[0].uid)  # faults
+    with pytest.raises(ValueError):
+        bridge.remove_slope(planes.uid, 0)
+
+
+def _open_os2(tmp_path, name):
+    path = tmp_path / f"{name}.openstereo"  # away from its data files, as in the browser
+    path.write_bytes((OS2 / "projs" / path.name).read_bytes())
+    missing = json.loads(bridge.open_os2(str(path)))["missing"]
+    path.unlink()
+    return missing
+
+
+def test_packed_os2_project_is_added(project, tmp_path):
+    assert _open_os2(tmp_path, "every_type_packed") == []
+    state = json.loads(bridge.import_os2(True))
+    assert state["imported"] == 14 and len(state["items"]) == 16 and state["undo"] == "add dataset"
+    assert "added to the current project" in state["report"]
+    assert any(lyr["kind"] == "slope" for it in state["items"] for lyr in it["layers"])
+    for plot in ("stereonet", "rose", "3d"):
+        assert bridge.draw(plot, "png", True)
+    assert len(json.loads(bridge.undo())["items"]) == 2
+
+
+def test_linked_os2_project_takes_the_files_chosen(project, tmp_path):
+    missing = _open_os2(tmp_path, "every_type_linked")
+    assert missing and all(m["items"] for m in missing)
+    first, *rest = missing
+    left = json.loads(bridge.os2_file(str(OS2 / "data" / first["name"]), "renamed.txt", first["path"]))["missing"]
+    assert [m["path"] for m in left] == [m["path"] for m in rest]
+    for m in rest:
+        left = json.loads(bridge.os2_file(str(OS2 / "data" / m["name"]), m["name"].upper()))["missing"]
+    assert left == []
+    state = json.loads(bridge.import_os2(False))
+    assert state["imported"] == len(state["items"]) == 14 and state["undo"] is None
+
+
+def test_os2_project_without_its_files(project, tmp_path):
+    assert _open_os2(tmp_path, "every_type_linked")
+    state = json.loads(bridge.import_os2(False))
+    assert 0 < state["imported"] < 14 and "data file not found" in state["report"]
+    with pytest.raises(ValueError, match="not a zip"):
+        _open_os2(tmp_path, "broken_not_a_zip")
+
+
+def test_wrapped_lines_keep_their_indent():
+    assert bridge._wrap("  one two three\na  b", 9, len) == "  one two\n  three\na  b"
+    assert bridge._wrap("  abcdefgh i", 6, len) == "  abcd\n  efgh\n  i"
 
 
 def test_hidden_inversions_are_not_offered(project):

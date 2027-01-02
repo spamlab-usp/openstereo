@@ -20,7 +20,7 @@
     <section>
       <h2 data-t="project"></h2>
       <div class="pair">
-        <input type="file" id="project-file" accept=".osproj" hidden>
+        <input type="file" id="project-file" accept=".osproj,.openstereo" hidden>
         <button id="open-project" type="button" data-t="openproject"></button>
         <button id="save-project" type="button" data-t="save"></button>
       </div>
@@ -104,6 +104,26 @@
     <p id="total" class="hint"></p>
     <p id="import-error" class="error" role="alert"></p>
     <menu><button value="cancel" data-t="cancel"></button><button id="import" type="button" class="primary" data-t="import"></button></menu>
+  </form>
+</dialog>
+<dialog id="os2-dialog">
+  <form method="dialog">
+    <h2 data-t="os2"></h2>
+    <div id="os2-files">
+      <p class="hint" data-t="os2missing"></p>
+      <input type="file" id="os2-file" multiple hidden>
+      <ul id="os2-missing"></ul>
+      <button id="os2-choose" type="button" data-t="os2choose"></button>
+    </div>
+    <label id="os2-into"><span data-t="os2into"></span><select id="os2-mode"><option value="replace" data-t="os2replace"></option><option value="add" data-t="os2add"></option></select></label>
+    <menu><button value="cancel" data-t="cancel"></button><button id="os2-import" type="button" class="primary" data-t="import"></button></menu>
+  </form>
+</dialog>
+<dialog id="report-dialog">
+  <form method="dialog">
+    <h2 data-t="os2report"></h2>
+    <pre id="report-text"></pre>
+    <menu><button value="ok" class="primary" data-t="close"></button></menu>
   </form>
 </dialog>
 <script type="module" src="app.js"></script>

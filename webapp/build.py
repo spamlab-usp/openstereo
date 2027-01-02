@@ -1,4 +1,4 @@
-"""Pack OpenStereo's Python code (no interface, no plugins) and the example
+"""Pack OpenStereo's Python code (no interface, and only some plugins) and the example
 files of the repository into site/. Run it again after changing the program.
 
     python build.py [path of the openstereo repository]
@@ -10,13 +10,15 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent
-SKIP = {"gui", "plugins", "resources", "__pycache__"}
+SKIP = {"gui", "resources", "__pycache__"}
+PLUGINS = {"kinematics", "openstereo2_import"}
 SAMPLES = ["tocher.txt", "qplot_rhr.txt", "angelier_1979.txt", "lineaments_length.txt", "small.txt"]
 
 package = REPO / "src" / "openstereo"
 out = HERE / "site" / "openstereo.zip"
-files = [f for f in sorted(package.rglob("*")) if f.suffix in (".py", ".po")
-         and not SKIP & set(f.relative_to(package).parts)]
+files = [f for f in sorted(package.rglob("*")) if f.suffix in (".py", ".po", ".json")
+         and not SKIP & set((rel := f.relative_to(package)).parts)
+         and (rel.parts[0] != "plugins" or rel.parts[1] in PLUGINS)]
 if not files:
     raise SystemExit(f"no OpenStereo code in {package}")
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:

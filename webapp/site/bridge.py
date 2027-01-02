@@ -1,10 +1,12 @@
 """What the page calls, run by Pyodide in a web worker. It uses OpenStereo's
 own modules as they are (nothing scientific is written here) and exchanges
 JSON text with worker.js. Errors are raised: the page shows them."""
+import importlib
 import io
 import json
 import time
 from dataclasses import fields, replace
+from pathlib import Path
 
 import matplotlib
 import numpy as np
@@ -15,7 +17,7 @@ from matplotlib.figure import Figure  # noqa: E402
 from matplotlib.path import Path as MplPath  # noqa: E402
 from matplotlib.transforms import Bbox  # noqa: E402
 
-from openstereo import __version__, i18n  # noqa: E402
+from openstereo import __version__, i18n, registry  # noqa: E402
 from openstereo.core.geometry import project_polylines, small_circle_points  # noqa: E402
 from openstereo.core.io import read_table  # noqa: E402
 from openstereo.core.orientation import angle_between_axes, normalize  # noqa: E402
@@ -25,13 +27,14 @@ from openstereo.history import MERGE_SECONDS, UNDO_LIMIT, ProjectState, describe
 from openstereo.i18n import _  # noqa: E402
 from openstereo.importers import FAULT_KINDS, IMPORT_TYPES, ImportSpec, build_dataset, guess_spec  # noqa: E402
 from openstereo.importers import rejected_faults  # noqa: E402
+from openstereo.plugin_loader import load_plugins  # noqa: E402
 from openstereo.plotting.blit import BlitDrag  # noqa: E402
 from openstereo.plotting.fabric import FabricRenderer  # noqa: E402
 from openstereo.plotting.paleostress_plot import PaleostressRenderer, paleostress_targets  # noqa: E402
 from openstereo.plotting.rose import RoseRenderer  # noqa: E402
 from openstereo.plotting.stereonet import StereonetRenderer, view_from_settings  # noqa: E402
 from openstereo.plotting.view3d import Sphere3DRenderer  # noqa: E402
-from openstereo.project import Project, ViewSettings  # noqa: E402
+from openstereo.project import Layer, Project, ViewSettings  # noqa: E402
 from openstereo.report import project_report  # noqa: E402
 
 PLOTS = {"stereonet": StereonetRenderer, "rose": RoseRenderer, "fabric": FabricRenderer,
@@ -74,6 +77,7 @@ project = Project()
 camera = {"angles": CAMERAS["oblique"], "zoom": 1.0}  # of the 3-D view: elevation and azimuth; not part of the project
 drag = {}  # the rotation in progress
 selection = {}  # {uid: rows}, of one dataset at a time
+os2 = {}  # the OpenStereo 2 project being imported: {"project": LegacyProject, "files", "missing"}
 pending = {}  # the table being imported: {"table": Table, "name": str}
 
 
@@ -128,6 +132,7 @@ def redo():
 
 
 def start(language):
+    load_plugins()  # those packed by build.py
     i18n.install(language)
     return json.dumps({"version": __version__, **_state()})
 
@@ -167,7 +172,7 @@ def _state():
         "selectable": [{"uid": it.uid, "name": it.name, "total": len(it.data)} for it in _selectable()],
         "selection": found and {"uid": found[0].uid, "n": len(found[1]), "total": len(found[0].data)},
         **history.texts(),
-        "items": [{"uid": it.uid, "name": it.name, "n": len(it.data), "visible": it.visible,
+        "items": [{"uid": it.uid, "name": it.name, "kind": it.kind, "n": len(it.data), "visible": it.visible,
                    "layers": [{"index": i, "kind": lyr.kind, "label": lyr.display_label, "visible": lyr.visible}
                               for i, lyr in enumerate(it.layers) if lyr.target in PLOTS]}
                   for it in project.items],
@@ -265,6 +270,23 @@ def set_style(uid, index, name, value):
     return json.dumps(_changed())
 
 
+def add_slope(uid):
+    """Add a kinematic analysis (plugin) to a dataset of planes, as the last layer."""
+    item = project.find(uid)
+    if item.kind != "planes":
+        raise ValueError(item.kind)
+    item.layers.append(Layer("slope", registry.LAYER_TYPES["slope"].style()))
+    return json.dumps(_changed())
+
+
+def remove_slope(uid, index):
+    layers = project.find(uid).layers
+    if layers[index].kind != "slope":
+        raise ValueError(layers[index].kind)
+    del layers[index]
+    return json.dumps(_changed())
+
+
 def set_item(uid, visible):
     project.find(uid).visible = bool(visible)
     return json.dumps(_changed())
@@ -309,6 +331,53 @@ def open_project(path):
     return json.dumps({"not_shown": kinds, **_state()})
 
 
+def _os2_plugin(part=""):
+    return importlib.import_module("openstereo_plugins.openstereo2_import" + part)
+
+
+def _os2_missing():
+    items, name = os2["project"].items, _os2_plugin(".legacy").stored_name
+    return json.dumps({"missing": [{"path": path, "name": name(path), "items": [items[i].display_name for i in used]}
+                                   for path, used in os2["missing"].items()]})
+
+
+def open_os2(path):
+    """Read an OpenStereo 2 project; nothing enters the project yet. Returns
+    the data files it points to and does not contain."""
+    old = _os2_plugin(".legacy").read_project(path)
+    files, missing = _os2_plugin().locate_files(old, Path(path), ())
+    os2.clear()
+    os2.update(project=old, files=files, missing=missing)
+    return _os2_missing()
+
+
+def os2_file(path, name, stored=None):
+    """A data file of that project, given by the user: for the source
+    ``stored``, or for those with this file name."""
+    stored_name = _os2_plugin(".legacy").stored_name
+    for key in [k for k in os2["missing"] if (k == stored if stored else stored_name(k).lower() == name.lower())]:
+        for i in os2["missing"].pop(key):
+            os2["files"][i] = (Path(path).read_bytes(), name)
+    return _os2_missing()
+
+
+def import_os2(add):
+    """Replace the project by the OpenStereo 2 one, or add its datasets to it."""
+    global project, history
+    new, result = _os2_plugin(".convert").convert(os2["project"], os2["files"])
+    os2.clear()
+    if new.items and add:
+        project.items.extend(new.items)
+        result.note(_("Project"), _("added to the current project: its view settings (projection, hemisphere, "
+                                    "grid, rotation) were not applied"))
+        history.record()
+    elif new.items:
+        project = new
+        history = History()
+    text = result.text() if result.notes or result.skipped or not new.items else ""
+    return json.dumps({"imported": len(new.items), "report": text, **_state()})
+
+
 def _compute_bootstraps(pending):
     """Compute what the renderer left pending; whether anything was computed."""
     done = False
@@ -327,24 +396,26 @@ def _compute_bootstraps(pending):
 
 def _wrap(text, width, size_of):
     """Break the lines of ``text`` wider than ``width``, between words or, in a
-    longer word, between characters. ``size_of``: width of a string."""
+    longer word, between characters; the pieces keep the indent of their line.
+    ``size_of``: width of a string."""
     out = []
     for line in text.split("\n"):
         if size_of(line) <= width:  # as it is: spaces may align columns
             out.append(line)
             continue
-        now = ""
-        for word in line.split(" "):
-            if now and size_of(f"{now} {word}") <= width:
+        words = line.lstrip(" ")
+        now = indent = " " * (len(line) - len(words))
+        for word in words.split(" "):
+            if now != indent and size_of(f"{now} {word}") <= width:
                 now = f"{now} {word}"
                 continue
-            if now:
+            if now != indent:
                 out.append(now)
-            while size_of(word) > width and len(word) > 1:
-                k = next((k for k in range(len(word) - 1, 1, -1) if size_of(word[:k]) <= width), 1)
-                out.append(word[:k])
+            while size_of(indent + word) > width and len(word) > 1:
+                k = next((k for k in range(len(word) - 1, 1, -1) if size_of(indent + word[:k]) <= width), 1)
+                out.append(indent + word[:k])
                 word = word[k:]
-            now = word
+            now = indent + word
         out.append(now)
     return "\n".join(out)
 
