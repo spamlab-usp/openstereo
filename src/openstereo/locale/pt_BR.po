@@ -151,11 +151,6 @@ msgstr "Nada selecionado. Escolha um conjunto de dados e use uma ferramenta de s
 
 #: gui/controller.py
 #, python-brace-format
-msgid "{name} [subset {n}]"
-msgstr "{name} [subconjunto {n}]"
-
-#: gui/controller.py
-#, python-brace-format
 msgid "digitized planes {n}"
 msgstr "planos digitalizados {n}"
 
@@ -3511,6 +3506,11 @@ msgstr "Opacidade da densidade"
 #: project.py
 msgid "N/E/S/W labels"
 msgstr "Rótulos N/L/S/O"
+
+#: project.py
+#, python-brace-format
+msgid "{name} [subset {n}]"
+msgstr "{name} [subconjunto {n}]"
 
 #: project.py
 msgid "Planes"

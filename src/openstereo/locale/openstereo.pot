@@ -149,11 +149,6 @@ msgstr ""
 
 #: gui/controller.py
 #, python-brace-format
-msgid "{name} [subset {n}]"
-msgstr ""
-
-#: gui/controller.py
-#, python-brace-format
 msgid "digitized planes {n}"
 msgstr ""
 
@@ -3459,6 +3454,11 @@ msgstr ""
 
 #: project.py
 msgid "N/E/S/W labels"
+msgstr ""
+
+#: project.py
+#, python-brace-format
+msgid "{name} [subset {n}]"
 msgstr ""
 
 #: project.py

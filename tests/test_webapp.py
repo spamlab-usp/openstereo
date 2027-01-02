@@ -9,6 +9,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "webapp" / "site"))
 import bridge  # noqa: E402
 
+from openstereo.core.orientation import angle_between_axes  # noqa: E402
+from openstereo.core.projection import rotation_matrix  # noqa: E402
 from openstereo.plotting.stereonet import view_from_settings  # noqa: E402
 from openstereo.project import Project  # noqa: E402
 
@@ -18,6 +20,7 @@ DATA = Path(__file__).resolve().parents[1] / "src" / "openstereo" / "resources" 
 @pytest.fixture
 def project(monkeypatch):
     monkeypatch.setattr(bridge, "project", Project())
+    monkeypatch.setattr(bridge, "selection", {})
     monkeypatch.setattr(bridge, "history", bridge.History())
     for name in ("angelier_1979", "tocher"):
         guess = json.loads(bridge.open_table(str(DATA / f"{name}.txt"), name))["guess"]
@@ -143,6 +146,67 @@ def test_opening_a_project_forgets_the_history(project, tmp_path):
     bridge.save_project(str(tmp_path / "p.osproj"))
     state = json.loads(bridge.open_project(str(tmp_path / "p.osproj")))
     assert len(state["items"]) == 2 and state["undo"] is None and state["redo"] is None
+
+
+@pytest.mark.parametrize("narrow", [False, True])
+@pytest.mark.parametrize("hemisphere", ["lower", "upper"])
+@pytest.mark.parametrize("projection", ["equal-area", "equal-angle"])
+def test_selection_on_the_figure(project, narrow, hemisphere, projection):
+    """Points given on the figure, where it draws the measurements."""
+    project.view.hemisphere, project.view.projection = hemisphere, projection
+    project.view.rotation = rotation_matrix(np.array([1.0, 0.0, 0.0]), 0.7).tolist()
+    item = project.items[1]
+    fig, r = bridge._figure("stereonet", narrow, 100)
+    X, Y = item.plot_xy(r.view)
+
+    def place(x, y):
+        px, py = r.ax.transData.transform((x, y))
+        return [px / fig.bbox.width, (fig.bbox.height - py) / fig.bbox.width]
+
+    def select(tool, points, mode="replace"):
+        state = json.loads(bridge.select(item.uid, tool, json.dumps([place(*p) for p in points]), mode, narrow))
+        rows = bridge.selection.get(item.uid, np.array([], int))
+        assert (state["selection"] or {"n": 0})["n"] == len(rows)
+        return rows
+
+    west = np.flatnonzero(X < -0.1)
+    assert np.array_equal(select("lasso", [(-2, -2), (-0.1, -2), (-0.1, 2), (-2, 2)]), west)
+    i = int(np.argmax(X))
+    near = np.flatnonzero(np.hypot(X - X[i], Y - Y[i]) < 1e-9)
+    added = select("point", [(X[i] + 0.001, Y[i])], "add")
+    assert len(added) == len(west) + 1 and set(added) - set(west) <= set(near)
+    assert np.array_equal(select("point", [(X[i] + 0.001, Y[i])], "remove"), west)
+    assert np.array_equal(select("point", [(1.07, 1.07)]), west)  # a click away from everything
+    centre, edge = (0.1, 0.2), (0.4, 0.5)
+    axis, other = r.view.unproject(*centre), r.view.unproject(*edge)
+    angles = angle_between_axes(item.selection_vectors(), axis[None, :])
+    assert np.array_equal(select("cone", [centre, edge]), np.flatnonzero(angles <= angle_between_axes(axis, other)))
+    cone = json.loads(bridge.cone_outline(*place(*centre), *place(*edge), narrow))
+    points = np.array([p for line in cone["lines"] for p in line])
+    assert np.hypot(*(points - place(*edge)).T).min() < 0.01
+
+
+def test_selection_to_a_new_dataset(project):
+    item = project.items[1]
+    rows = np.arange(5)
+    bridge.selection[item.uid] = rows
+    assert json.loads(bridge.select_inverse())["selection"]["n"] == len(item.data) - 5
+    bridge.select_inverse()
+    assert bridge.draw("stereonet", "svg") != (bridge.select_none() and bridge.draw("stereonet", "svg"))
+    bridge.selection[item.uid] = rows
+    state = json.loads(bridge.select_to_dataset())
+    new = project.items[-1]
+    assert state["selection"] is None and len(new.data) == 5 and new.source["parent"] == "tocher"
+    assert np.allclose(new.data.dipdir, item.data.dipdir[:5])
+    bridge.selection[new.uid] = rows
+    assert json.loads(bridge.undo())["selection"] is None and len(project.items) == 2
+
+
+def test_what_is_hidden_is_not_selected(project):
+    item = project.items[1]
+    bridge.selection[item.uid] = np.arange(5)
+    state = json.loads(bridge.set_item(item.uid, False))
+    assert state["selection"] is None and [x["name"] for x in state["selectable"]] == ["angelier_1979"]
 
 
 def test_hidden_inversions_are_not_offered(project):

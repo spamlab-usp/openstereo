@@ -783,6 +783,14 @@ class Project:
     def remove(self, item: DatasetItem):
         self.items.remove(item)
 
+    def subset_of(self, item: DatasetItem, index) -> tuple[str, object, dict]:
+        """Name, dataset and source (for :meth:`add`) of a new dataset with
+        the rows ``index`` of ``item``."""
+        sub = item.data.subset(index)
+        n = sum(1 for it in self.items if it.source.get("parent") == item.name) + 1
+        source = {**item.source, "parent": item.name, "parent_rows": (np.asarray(sub.parent_index) + 1).tolist()}
+        return _("{name} [subset {n}]").format(name=item.name, n=n), sub, source
+
     def find(self, uid: int) -> DatasetItem:
         for it in self.items:
             if it.uid == uid:

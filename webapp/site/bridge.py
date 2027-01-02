@@ -12,11 +12,13 @@ import numpy as np
 matplotlib.use("Agg")
 from matplotlib.backends.backend_agg import FigureCanvasAgg  # noqa: E402
 from matplotlib.figure import Figure  # noqa: E402
+from matplotlib.path import Path as MplPath  # noqa: E402
 from matplotlib.transforms import Bbox  # noqa: E402
 
 from openstereo import __version__, i18n  # noqa: E402
+from openstereo.core.geometry import project_polylines, small_circle_points  # noqa: E402
 from openstereo.core.io import read_table  # noqa: E402
-from openstereo.core.orientation import normalize  # noqa: E402
+from openstereo.core.orientation import angle_between_axes, normalize  # noqa: E402
 from openstereo.core.paleostress import bootstrap_or_error  # noqa: E402
 from openstereo.core.projection import rotation_between, rotation_matrix  # noqa: E402
 from openstereo.history import MERGE_SECONDS, UNDO_LIMIT, ProjectState, describe, mergeable  # noqa: E402
@@ -42,6 +44,7 @@ LEGEND_MIN_PT = 4.0
 # On a narrow screen (a phone) the figure is upright, with the legend below the plot.
 NARROW_SIZE = (4.4, 6.6)
 NARROW_NET = (0.35, 2.55, 3.7, 3.7)
+NET_LIMIT = 1.08  # the net (radius 1) in its axes, as StereonetRenderer.setup_axes makes them
 NARROW_BAR = (0.3, 0.3, 0.13, 1.8)
 NARROW_ROSE = (0.55, 2.85, 3.3, 3.3)
 NARROW_QUADRANT = (2.85, 1.0, 1.2, 1.2)
@@ -62,6 +65,7 @@ TOO_MANY = {"en": "more than {n} replicates with this method: use the desktop pr
 
 project = Project()
 drag = {}  # the rotation in progress
+selection = {}  # {uid: rows}, of one dataset at a time
 pending = {}  # the table being imported: {"table": Table, "name": str}
 
 
@@ -126,8 +130,34 @@ def _changed():
     return _state()
 
 
+def _selectable():
+    """The datasets that can be selected from: those seen on the net."""
+    return [it for it in project.items if it.visible and it.selection_vectors() is not None
+            and any(lyr.visible and lyr.target == "stereonet" for lyr in it.layers)]
+
+
+def _selected():
+    """(item, rows) of the selection, or None. What is no longer on the net is
+    forgotten: a subset of what cannot be seen would be a surprise."""
+    for it in _selectable():
+        if it.uid in selection:
+            return it, selection[it.uid]
+    selection.clear()
+    return None
+
+
+def _select(item, rows):
+    selection.clear()
+    if len(rows):
+        selection[item.uid] = np.asarray(rows, int)
+    return json.dumps(_state())
+
+
 def _state():
+    found = _selected()
     return {
+        "selectable": [{"uid": it.uid, "name": it.name} for it in _selectable()],
+        "selection": found and {"uid": found[0].uid, "n": len(found[1]), "total": len(found[0].data)},
         **history.texts(),
         "items": [{"uid": it.uid, "name": it.name, "n": len(it.data), "visible": it.visible,
                    "layers": [{"index": i, "kind": lyr.kind, "label": lyr.display_label, "visible": lyr.visible}
@@ -440,7 +470,9 @@ def _figure(plot, narrow, dpi, target=()):
     fig = Figure(figsize=size, dpi=dpi, facecolor="white")
     FigureCanvasAgg(fig)  # measures the texts
     r = PLOTS[plot](fig)
-    args = (project, _inversion(*target)) if plot == "paleostress" else (project,)
+    _selected()  # forgets a selection that is no longer seen
+    args = {"paleostress": lambda: (project, _inversion(*target)),
+            "stereonet": lambda: (project, selection)}.get(plot, lambda: (project,))()
     r.draw(*args)
     if _compute_bootstraps(getattr(r, "pending_bootstrap", ())):
         r.draw(*args)
@@ -487,6 +519,81 @@ def drag_to(kind, first, x0, y0, x1, y1):
     project.view.rotation = (turn @ drag["start"]).tolist()
     drag["blit"].frame(project.view)
     return bytes(drag["fig"].canvas.buffer_rgba())
+
+
+def _on_net(x, y, narrow):
+    """The point of the net (radius 1) at a point of the figure counted from
+    its upper left corner, in widths of the figure."""
+    (w, h), (left, bottom, side, _side) = (NARROW_SIZE, NARROW_NET) if narrow else (SIZE, NET)
+    return (2 * ((np.asarray(x) * w - left) / side) - 1) * NET_LIMIT, \
+        (2 * ((h - np.asarray(y) * w - bottom) / side) - 1) * NET_LIMIT
+
+
+def _cone(view, x0, y0, x1, y1, narrow):
+    """Axis and half-angle of the cone from its centre to a point of its edge."""
+    ends = []
+    for x, y in (_on_net(x0, y0, narrow), _on_net(x1, y1, narrow)):
+        r = max(1.0, np.hypot(x, y))  # outside the net: the nearest point of its edge
+        ends.append(view.unproject(x / r, y / r))
+    return ends[0], float(angle_between_axes(*ends))
+
+
+def cone_outline(x0, y0, x1, y1, narrow):
+    """The cone being drawn: its half-angle and its outline on the figure, as
+    lines of points in widths of the figure."""
+    view = view_from_settings(project.view)
+    axis, angle = _cone(view, x0, y0, x1, y1, narrow)
+    X, Y = project_polylines(small_circle_points(axis, angle), view, axial=True)
+    (w, h), (left, bottom, side, _side) = (NARROW_SIZE, NARROW_NET) if narrow else (SIZE, NET)
+    px = ((X / NET_LIMIT + 1) / 2 * side + left) / w
+    py = (h - (Y / NET_LIMIT + 1) / 2 * side - bottom) / w
+    gaps = np.flatnonzero(~np.isfinite(px))
+    lines = [line[np.isfinite(line[:, 0])] for line in np.split(np.column_stack((px, py)), gaps)]
+    return json.dumps({"angle": angle, "lines": [line.tolist() for line in lines if len(line) > 1]})
+
+
+def select(uid, tool, points_json, mode, narrow, reach=0.03):
+    """Select rows of a dataset: inside a path ("lasso"), within a cone from
+    its centre to its edge ("cone"), or the nearest to a point, up to ``reach``
+    radii of the net away ("point"). ``mode``: "replace", "add" or "remove".
+    A click away from everything changes nothing."""
+    item = next(it for it in _selectable() if it.uid == uid)
+    view, points = view_from_settings(project.view), json.loads(points_json)
+    if tool == "cone":
+        axis, angle = _cone(view, *points[0], *points[-1], narrow)
+        mask = angle_between_axes(item.selection_vectors(), axis[None, :]) <= angle
+    elif tool in ("lasso", "point"):
+        X, Y = item.plot_xy(view)
+        x, y = _on_net(*np.array(points, float).T, narrow)
+        if tool == "lasso":
+            mask = MplPath(np.column_stack((x, y))).contains_points(np.column_stack((X, Y)))
+        else:
+            away = np.hypot(X - x[0], Y - y[0])
+            if away.min() > reach:
+                return json.dumps(_state())
+            mask = np.arange(len(away)) == np.argmin(away)
+    else:
+        raise ValueError(tool)
+    rows, old = np.flatnonzero(mask), selection.get(uid, np.array([], int))
+    return _select(item, {"replace": lambda: rows, "add": lambda: np.union1d(old, rows),
+                          "remove": lambda: np.setdiff1d(old, rows)}[mode]())
+
+
+def select_none():
+    selection.clear()
+    return json.dumps(_state())
+
+
+def select_inverse():
+    item, rows = _selected()
+    return _select(item, np.setdiff1d(np.arange(len(item.data)), rows))
+
+
+def select_to_dataset():
+    """A new dataset with the selected rows."""
+    project.add(*project.subset_of(*_selected()))
+    selection.clear()
+    return json.dumps(_changed())
 
 
 def drag_end():

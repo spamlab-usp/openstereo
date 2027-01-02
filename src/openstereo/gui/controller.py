@@ -297,12 +297,7 @@ class ProjectController(QObject):
         item, idx = sel
         if not keep_selected:
             idx = np.setdiff1d(np.arange(len(item.data)), idx)
-        sub = item.data.subset(idx)
-        n_sub = sum(1 for it in self.project.items if it.source.get("parent") == item.name) + 1
-        src = dict(item.source)
-        src["parent"] = item.name
-        src["parent_rows"] = (np.asarray(sub.parent_index) + 1).tolist()
-        new = self.add_item(_("{name} [subset {n}]").format(name=item.name, n=n_sub), sub, src)
+        new = self.add_item(*self.project.subset_of(item, idx))
         self.clear_selection()
         return new
 

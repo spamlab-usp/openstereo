@@ -2,8 +2,8 @@
 // put in the page as text (textContent), and figures are shown through <img>,
 // where an SVG cannot run scripts.
 const TEXT = {
-  en: { data: "Data", open: "Open data…", paste: "Paste data…", drop: "Text or Excel (.xlsx). You can also drop a table or a project here.", view: "Projection", projection: "Projection", area: "Equal-area (Schmidt)", angle: "Equal-angle (Wulff)", hemisphere: "Hemisphere", lower: "Lower", upper: "Upper", font: "Font size (pt)", circle: "Circle width (pt)", grid: "Net grid", legend: "Legend", source: "OpenStereo on GitHub: full program and source code", home: "Back to the SPAMLab-USP home page", undo: "Undo", redo: "Redo", paleostress: "Paleostress", inversion: "Dataset / layer", noinversion: "In a fault dataset, tick \"Paleostress\" or \"Right dihedra\" to see its diagrams here.", privacy: "Your data stays on this computer: everything is computed in the browser and nothing is sent to a server.", net: "Stereonet", rose: "Rose diagram", fabric: "Fabric", empty: "Open a table, paste some measurements or choose an example.", cancel: "Cancel", next: "Next", import: "Import", name: "Name", type: "Data type", sample: "Example data…", export: "Export", remove: "Remove", fold: "Collapse all", unfold: "Expand all", layers: "Layers of {n}", close: "Close", project: "Project (.osproj)", openproject: "Open…", save: "Save…", savenow: "Save", saveproject: "Save the project", filename: "File name", savehint: "The file goes to the browser's downloads folder. To choose the folder each time, turn on \"Always ask you where to save files\" in the browser's settings.", report: "Statistics", unrotate: "Undo rotation", rotate: "Rotate", howto: "Drag to rotate. Shift+drag, or two fingers, spins about the centre.", savedas: "Saved: {n}", replace: "Opening a project replaces the current data. Continue?", notshown: "Kept in the project but not shown here: {n}", rows: "{n} rows", pasted: "pasted data", left: "Left out: {n} faults whose slickenline is too far from the plane", python: "Starting Python…", packages: "Loading numpy and matplotlib…", openstereo: "Loading OpenStereo…", working: "Drawing…", slow: "Still computing… a bootstrap can take a minute or so", ready: "Ready", failed: "Could not start: {e}" },
-  pt_BR: { data: "Dados", open: "Abrir dados…", paste: "Colar dados…", drop: "Texto ou Excel (.xlsx). Também dá para arrastar uma tabela ou um projeto até aqui.", view: "Projeção", projection: "Projeção", area: "Igual-área (Schmidt)", angle: "Igual-ângulo (Wulff)", hemisphere: "Hemisfério", lower: "Inferior", upper: "Superior", font: "Tamanho da fonte (pt)", circle: "Espessura do círculo (pt)", grid: "Grade da rede", legend: "Legenda", source: "OpenStereo no GitHub: programa completo e código-fonte", home: "Voltar à página inicial do SPAMLab-USP", undo: "Desfazer", redo: "Refazer", paleostress: "Paleotensão", inversion: "Dados / camada", noinversion: "Num conjunto de falhas, marque \"Paleotensão\" ou \"Diedros retos\" para ver os diagramas aqui.", privacy: "Seus dados ficam neste computador: tudo é calculado no navegador e nada é enviado a um servidor.", net: "Estereograma", rose: "Roseta", fabric: "Fábrica", empty: "Abra uma tabela, cole algumas medidas ou escolha um exemplo.", cancel: "Cancelar", next: "Avançar", import: "Importar", name: "Nome", type: "Tipo de dado", sample: "Dados de exemplo…", export: "Exportar", remove: "Remover", fold: "Recolher tudo", unfold: "Expandir tudo", layers: "Camadas de {n}", close: "Fechar", project: "Projeto (.osproj)", openproject: "Abrir…", save: "Salvar…", savenow: "Salvar", saveproject: "Salvar o projeto", filename: "Nome do arquivo", savehint: "O arquivo vai para a pasta de downloads do navegador. Para escolher a pasta a cada vez, ligue \"Sempre perguntar onde salvar arquivos\" nas configurações do navegador.", report: "Estatística", unrotate: "Desfazer rotação", rotate: "Girar", howto: "Arraste para girar. Shift+arrastar, ou dois dedos, gira em torno do centro.", savedas: "Salvo: {n}", replace: "Abrir um projeto substitui os dados atuais. Continuar?", notshown: "Guardado no projeto, mas não mostrado aqui: {n}", rows: "{n} linhas", pasted: "dados colados", left: "Ficaram de fora {n} falhas com a estria longe demais do plano", python: "Iniciando o Python…", packages: "Carregando numpy e matplotlib…", openstereo: "Carregando o OpenStereo…", working: "Desenhando…", slow: "Ainda calculando… um bootstrap pode levar cerca de um minuto", ready: "Pronto", failed: "Não foi possível iniciar: {e}" },
+  en: { data: "Data", open: "Open data…", paste: "Paste data…", drop: "Text or Excel (.xlsx). You can also drop a table or a project here.", view: "Projection", projection: "Projection", area: "Equal-area (Schmidt)", angle: "Equal-angle (Wulff)", hemisphere: "Hemisphere", lower: "Lower", upper: "Upper", font: "Font size (pt)", circle: "Circle width (pt)", grid: "Net grid", legend: "Legend", source: "OpenStereo on GitHub: full program and source code", home: "Back to the SPAMLab-USP home page", select: "Select", selectfrom: "Select from", selecttool: "Tool", selectmode: "Effect", lasso: "Lasso", cone: "Cone", replaces: "New selection", adds: "Add (Shift)", removes: "Remove (Ctrl)", selected: "{n} of {total} selected", noselectable: "No visible dataset to select from", subset: "New dataset", inverse: "Invert", none: "Clear", angle: "Cone half-angle {a}°", howselect: "Draw around the points, or click one. Planes and faults are selected by their poles.", howcone: "Drag from the centre of the cone to its edge, or click a point. Planes and faults are selected by their poles.", undo: "Undo", redo: "Redo", paleostress: "Paleostress", inversion: "Dataset / layer", noinversion: "In a fault dataset, tick \"Paleostress\" or \"Right dihedra\" to see its diagrams here.", privacy: "Your data stays on this computer: everything is computed in the browser and nothing is sent to a server.", net: "Stereonet", rose: "Rose diagram", fabric: "Fabric", empty: "Open a table, paste some measurements or choose an example.", cancel: "Cancel", next: "Next", import: "Import", name: "Name", type: "Data type", sample: "Example data…", export: "Export", remove: "Remove", fold: "Collapse all", unfold: "Expand all", layers: "Layers of {n}", close: "Close", project: "Project (.osproj)", openproject: "Open…", save: "Save…", savenow: "Save", saveproject: "Save the project", filename: "File name", savehint: "The file goes to the browser's downloads folder. To choose the folder each time, turn on \"Always ask you where to save files\" in the browser's settings.", report: "Statistics", unrotate: "Undo rotation", rotate: "Rotate", howto: "Drag to rotate. Shift+drag, or two fingers, spins about the centre.", savedas: "Saved: {n}", replace: "Opening a project replaces the current data. Continue?", notshown: "Kept in the project but not shown here: {n}", rows: "{n} rows", pasted: "pasted data", left: "Left out: {n} faults whose slickenline is too far from the plane", python: "Starting Python…", packages: "Loading numpy and matplotlib…", openstereo: "Loading OpenStereo…", working: "Drawing…", slow: "Still computing… a bootstrap can take a minute or so", ready: "Ready", failed: "Could not start: {e}" },
+  pt_BR: { data: "Dados", open: "Abrir dados…", paste: "Colar dados…", drop: "Texto ou Excel (.xlsx). Também dá para arrastar uma tabela ou um projeto até aqui.", view: "Projeção", projection: "Projeção", area: "Igual-área (Schmidt)", angle: "Igual-ângulo (Wulff)", hemisphere: "Hemisfério", lower: "Inferior", upper: "Superior", font: "Tamanho da fonte (pt)", circle: "Espessura do círculo (pt)", grid: "Grade da rede", legend: "Legenda", source: "OpenStereo no GitHub: programa completo e código-fonte", home: "Voltar à página inicial do SPAMLab-USP", select: "Selecionar", selectfrom: "Selecionar em", selecttool: "Ferramenta", selectmode: "Efeito", lasso: "Laço", cone: "Cone", replaces: "Nova seleção", adds: "Somar (Shift)", removes: "Retirar (Ctrl)", selected: "{n} de {total} selecionadas", noselectable: "Nenhum conjunto de dados visível para selecionar", subset: "Novo conjunto", inverse: "Inverter", none: "Limpar", angle: "Semiângulo do cone {a}°", howselect: "Desenhe em volta dos pontos ou clique em um. Planos e falhas são selecionados pelos polos.", howcone: "Arraste do centro do cone até a borda ou clique em um ponto. Planos e falhas são selecionados pelos polos.", undo: "Desfazer", redo: "Refazer", paleostress: "Paleotensão", inversion: "Dados / camada", noinversion: "Num conjunto de falhas, marque \"Paleotensão\" ou \"Diedros retos\" para ver os diagramas aqui.", privacy: "Seus dados ficam neste computador: tudo é calculado no navegador e nada é enviado a um servidor.", net: "Estereograma", rose: "Roseta", fabric: "Fábrica", empty: "Abra uma tabela, cole algumas medidas ou escolha um exemplo.", cancel: "Cancelar", next: "Avançar", import: "Importar", name: "Nome", type: "Tipo de dado", sample: "Dados de exemplo…", export: "Exportar", remove: "Remover", fold: "Recolher tudo", unfold: "Expandir tudo", layers: "Camadas de {n}", close: "Fechar", project: "Projeto (.osproj)", openproject: "Abrir…", save: "Salvar…", savenow: "Salvar", saveproject: "Salvar o projeto", filename: "Nome do arquivo", savehint: "O arquivo vai para a pasta de downloads do navegador. Para escolher a pasta a cada vez, ligue \"Sempre perguntar onde salvar arquivos\" nas configurações do navegador.", report: "Estatística", unrotate: "Desfazer rotação", rotate: "Girar", howto: "Arraste para girar. Shift+arrastar, ou dois dedos, gira em torno do centro.", savedas: "Salvo: {n}", replace: "Abrir um projeto substitui os dados atuais. Continuar?", notshown: "Guardado no projeto, mas não mostrado aqui: {n}", rows: "{n} linhas", pasted: "dados colados", left: "Ficaram de fora {n} falhas com a estria longe demais do plano", python: "Iniciando o Python…", packages: "Carregando numpy e matplotlib…", openstereo: "Carregando o OpenStereo…", working: "Desenhando…", slow: "Ainda calculando… um bootstrap pode levar cerca de um minuto", ready: "Pronto", failed: "Não foi possível iniciar: {e}" },
 };
 const SAMPLES = ["tocher.txt", "qplot_rhr.txt", "angelier_1979.txt", "lineaments_length.txt", "small.txt"];
 const $ = (id) => document.getElementById(id);
@@ -56,6 +56,7 @@ function show(next) {
   all("#items .row button").forEach((b, i) => { b.ariaPressed = pressed[i]; });
   foldButton();
   inversions();
+  selectBar();
   $("unrotate").hidden = !state.rotated || plot !== "stereonet";
   $("save-project").disabled = !state.items.length;
   for (const k of ["undo", "redo"]) { $(k).disabled = !state[k]; $(k).ariaLabel = $(k).title = state[k] ? `${t(k)}: ${state[k]}` : t(k); }
@@ -147,7 +148,7 @@ async function edit(name, ...args) {
 
 // ------------------------------------------------------------------ undo
 async function travel(name) { // "undo" or "redo"
-  if (turning || $(name).disabled) return;
+  if (turning || picking || $(name).disabled) return;
   if (!(await edit(name)) || !styled) return;
   const top = $("style").scrollTop;
   await openStyle(styled.uid, styled.index); // the form shows the values put back
@@ -211,8 +212,17 @@ function tools() {
   inversions();
   $("unrotate").hidden = !state.rotated || plot !== "stereonet";
   figure.classList.toggle("turns", turns());
+  $("select").hidden = plot !== "stereonet";
+  figure.classList.toggle("picks", picks());
+  selectBar();
 }
-$("rotate").onclick = () => { $("rotate").ariaPressed = String(!turns()); tools(); status(turns() ? t("howto") : t("ready")); };
+function press(name) { // Select and Rotate: one at a time, or none
+  for (const k of ["select", "rotate"]) $(k).ariaPressed = String(k === name && $(k).ariaPressed !== "true");
+  tools();
+  status(turns() ? t("howto") : picks() ? howSelect() : t("ready"));
+}
+$("rotate").onclick = () => press("rotate");
+$("select").onclick = () => press("select");
 function shown() { // where the figure is inside its element (object-fit: contain)
   const pad = parseFloat(getComputedStyle(figure).paddingLeft), w = figure.clientWidth - 2 * pad, h = figure.clientHeight - 2 * pad;
   const k = Math.min(w / figure.naturalWidth, h / figure.naturalHeight);
@@ -230,6 +240,7 @@ function point(p) { // in widths of the figure, from its upper left corner; for 
     : [(p[0].x - box.left - $("paper").clientLeft - left) / width, (p[0].y - box.top - $("paper").clientTop - top) / width];
 }
 figure.onpointerdown = (e) => {
+  if (picks()) return pick(e);
   if (!turns() || e.button || fingers.size > 1 || (!turning && drawing) || turning?.done) return;
   e.preventDefault();
   figure.setPointerCapture(e.pointerId);
@@ -249,7 +260,7 @@ figure.onpointerup = figure.onpointercancel = (e) => {
   if (!fingers.delete(e.pointerId) || !turning) return;
   if (fingers.size) { hold(false); } else { turning.done = true; turning.wake?.(); }
 };
-figure.oncontextmenu = (e) => { if (turns() && e.pointerType !== "mouse") e.preventDefault(); };
+figure.oncontextmenu = (e) => { if ((turns() || picks()) && e.pointerType !== "mouse") e.preventDefault(); };
 async function turn(now) {
   let size = null, drawn = null, turned = false;
   try {
@@ -276,6 +287,87 @@ async function turn(now) {
     if (size) { show(await python("drag_end")); unsaved = true; }
     if (turned) await redraw();
   } catch (e) { status(e.message, true); } finally { turning = null; fingers.clear(); moving.hidden = true; }
+}
+
+// ------------------------------------------------------------------ selection
+// The path is drawn here while the pointer is down; Python finds what is inside.
+const picks = () => $("select").ariaPressed === "true" && plot === "stereonet";
+const howSelect = () => t($("select-tool").value === "cone" ? "howcone" : "howselect");
+$("select-tool").onchange = () => status(howSelect());
+function selectBar() {
+  $("selecting").hidden = !picks();
+  const from = state.selectable ?? [], now = state.selection, list = $("select-from");
+  const keep = now?.uid ?? Number(list.value);
+  list.replaceChildren(...from.map((x) => el("option", { value: x.uid, textContent: x.name })));
+  if (from.length) list.value = (from.find((x) => x.uid === keep) ?? from[0]).uid;
+  list.hidden = $("select-tool").hidden = $("select-mode").hidden = !from.length;
+  $("selected").textContent = !from.length ? t("noselectable") : now ? t("selected", now) : "";
+  for (const k of ["select-new", "select-inverse", "select-none"]) $(k).hidden = !now;
+}
+async function choose(name, ...args) { // (the selection is not part of the project: nothing to save)
+  try { show(await python(name, ...args)); } catch (e) { return status(e.message, true); }
+  await redraw();
+}
+$("select-none").onclick = () => choose("select_none");
+$("select-inverse").onclick = () => choose("select_inverse");
+$("select-new").onclick = () => edit("select_to_dataset");
+
+let picking = false;
+function pick(e) {
+  if (e.button || picking || drawing || !state.selectable.length) return;
+  e.preventDefault();
+  figure.setPointerCapture(e.pointerId);
+  picking = true;
+  const place = shown(), box = $("paper").getBoundingClientRect(), id = e.pointerId, small = narrow.matches;
+  const at = (ev) => [(ev.clientX - box.left - $("paper").clientLeft - place.left) / place.width, (ev.clientY - box.top - $("paper").clientTop - place.top) / place.width];
+  const uid = Number($("select-from").value), tool = $("select-tool").value, points = [at(e)];
+  const size = place.width * devicePixelRatio, pen = moving.getContext("2d");
+  Object.assign(moving, { width: size, height: size * figure.naturalHeight / figure.naturalWidth });
+  Object.assign(moving.style, { left: `${place.left}px`, top: `${place.top}px`, width: `${place.width}px` });
+  moving.hidden = false;
+  const draw = (lines, close) => {
+    pen.clearRect(0, 0, moving.width, moving.height);
+    pen.strokeStyle = "#e6550d";
+    pen.lineWidth = 1.5 * devicePixelRatio;
+    pen.fillStyle = "#e6550d22";
+    for (const line of lines) {
+      pen.beginPath();
+      for (const [x, y] of line) pen.lineTo(x * size, y * size);
+      if (close) pen.fill();
+      pen.stroke();
+    }
+  };
+  const moved = () => points.some(([x, y]) => Math.hypot(x - points[0][0], y - points[0][1]) > 0.004);
+  let asking = false;
+  const outline = async () => { // one question at a time, always about the last point
+    if (asking) return;
+    asking = true;
+    try {
+      for (let asked = null; picking && asked !== points.at(-1);) {
+        asked = points.at(-1);
+        const cone = await python("cone_outline", ...points[0], ...asked, small);
+        if (!picking) break;
+        draw(cone.lines, false);
+        status(t("angle", { a: cone.angle.toFixed(1) }));
+      }
+    } catch (error) { status(error.message, true); } finally { asking = false; }
+  };
+  const end = () => { picking = false; moving.hidden = true; stop.abort(); };
+  const stop = new AbortController(), on = (type, f) => figure.addEventListener(type, (ev) => { if (ev.pointerId === id) f(ev); }, { signal: stop.signal });
+  on("pointermove", (ev) => {
+    points.push(at(ev));
+    if (!moved()) return;
+    tool === "cone" ? outline() : draw([points], true);
+  });
+  on("pointercancel", end);
+  on("pointerup", (ev) => {
+    const mode = ev.shiftKey ? "add" : ev.ctrlKey || ev.metaKey ? "remove" : $("select-mode").value;
+    const drawn = moved();
+    if (drawn && tool === "cone") points.push(at(ev));
+    end();
+    if (drawn && tool === "lasso" && points.length < 3) return;
+    choose("select", uid, drawn ? tool : "point", JSON.stringify(drawn ? points : points.slice(0, 1)), mode, small, ev.pointerType === "mouse" ? 0.03 : 0.07);
+  });
 }
 
 // ------------------------------------------------------------------ import
@@ -414,6 +506,7 @@ for (const b of all("[data-save]")) b.onclick = async () => {
   } catch (e) { status(e.message, true); }
 };
 $("language").value = lang;
+for (const [id, key] of [["select-from", "selectfrom"], ["select-tool", "selecttool"], ["select-mode", "selectmode"]]) $(id).ariaLabel = $(id).title = t(key);
 $("style-close").ariaLabel = $("style-close").title = t("close");
 $("language").onchange = () => { if (!state.items.length || !unsaved || confirm(lang === "en" ? "Reload in the other language? Data not saved in a project will be lost." : "Recarregar no outro idioma? O que não foi salvo em projeto será perdido.")) { unsaved = false; location.search = `?lang=${$("language").value}`; } else $("language").value = lang; };
 document.documentElement.lang = lang.replace("_", "-");

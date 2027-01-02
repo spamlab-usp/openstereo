@@ -57,10 +57,19 @@
       <button data-plot="fabric" aria-pressed="false" data-t="fabric"></button>
       <button data-plot="paleostress" aria-pressed="false" data-t="paleostress"></button>
       <button data-plot="report" aria-pressed="false" data-t="report"></button>
-      <span class="tools"><button id="rotate" type="button" aria-pressed="false" data-t="rotate"></button><button id="unrotate" type="button" data-t="unrotate" hidden></button><select id="inversion" hidden></select></span>
+      <span class="tools"><button id="select" type="button" aria-pressed="false" data-t="select"></button><button id="rotate" type="button" aria-pressed="false" data-t="rotate"></button><button id="unrotate" type="button" data-t="unrotate" hidden></button><select id="inversion" hidden></select></span>
       <span class="gap"></span>
       <button data-save="svg">SVG</button><button data-save="pdf">PDF</button><button data-save="png">PNG</button><button data-save="html" hidden>HTML</button>
     </nav>
+    <div id="selecting" hidden>
+      <select id="select-from"></select>
+      <select id="select-tool"><option value="lasso" data-t="lasso"></option><option value="cone" data-t="cone"></option></select>
+      <select id="select-mode"><option value="replace" data-t="replaces"></option><option value="add" data-t="adds"></option><option value="remove" data-t="removes"></option></select>
+      <output id="selected"></output>
+      <button id="select-new" type="button" data-t="subset"></button>
+      <button id="select-inverse" type="button" data-t="inverse"></button>
+      <button id="select-none" type="button" data-t="none"></button>
+    </div>
     <div id="work"><div id="paper"><img id="figure" alt="" draggable="false" hidden><canvas id="moving" hidden></canvas><iframe id="report" sandbox="" title="" hidden></iframe><p id="empty" data-t="empty"></p></div>
       <section id="style" hidden aria-labelledby="style-title">
         <h2 class="bar"><span id="style-title"></span><button id="style-close" type="button">×</button></h2>
